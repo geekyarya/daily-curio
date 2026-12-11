@@ -168,10 +168,16 @@ Field guide:
 - description (Hindi): 2-4 sentences, then a blank line and 3 relevant hashtags.
 - tags: 12-18 search tags mixing Hindi and English (e.g. "रहस्य", "mystery in hindi", "unsolved mysteries")."""
 
-    feedback, problems = "", []
-    for attempt in range(1, 5):
-        log(f"  writing (attempt {attempt})")
-        v = llm.json(system, prompt + feedback, Video)
+    feedback, problems, v = "", [], None
+    for attempt in range(1, 6):
+        if v is not None and problems and not any("must total" in p or "shots;" in p or "card" in p for p in problems):
+            # factual/standards problems: edit just the flagged parts of the last draft (a full rewrite tends to
+            # repeat the same mistake)
+            log(f"  revising flagged parts (attempt {attempt})")
+            v = llm.json(system, revise_prompt(v, problems), Video, temperature=0.4)
+        else:
+            log(f"  writing (attempt {attempt})")
+            v = llm.json(system, prompt + feedback, Video)
         repair(v)
         problems = validate(v, fmt, cfg)
         if not problems:
@@ -185,6 +191,14 @@ Field guide:
             log(f"  validation: {problems}")
         feedback = "\n\nYour previous draft was rejected. Write a complete NEW draft fixing:\n- " + "\n- ".join(problems)
     raise RuntimeError(f"No approved script after retries: {problems}")
+
+
+def revise_prompt(v: Video, problems: list[str]) -> str:
+    return ("A fact-checker rejected this script. Return the SAME script as JSON, changing ONLY what is needed to fix "
+            "every problem below everywhere it appears (narration, cards, title, description, thumbnail_text, and the "
+            "Short). If a claim cannot be stated accurately, soften it (\"सबसे मशहूर में से एक\", \"कहा जाता है\") or "
+            "replace it with a different, well-documented fact. Keep the structure, length and style unchanged.\n\n"
+            "Problems:\n- " + "\n- ".join(problems) + "\n\nScript:\n" + v.model_dump_json(indent=1))
 
 
 def review_video(llm, v: Video, cfg: dict) -> Review:
