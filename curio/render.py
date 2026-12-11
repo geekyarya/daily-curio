@@ -478,7 +478,17 @@ class Film:
         return out
 
     def _prep(self, path: Path, over: float) -> Image.Image:
-        return cover(Image.open(path).convert("RGB"), (int(self.W * over), int(self.H * over)))
+        img = cover(Image.open(path).convert("RGB"), (int(self.W * over), int(self.H * over)))
+        return img.filter(ImageFilter.UnsharpMask(radius=1.4, percent=55, threshold=2))  # crisp after upscaling
+
+    @property
+    def scale_args(self) -> list[str]:
+        """Upscale landscape videos to 1440p on encode: YouTube gives 1440p uploads its higher-quality VP9/AV1
+        encodes, which look noticeably sharper even for 1080p viewers."""
+        h = getattr(self, "upload_height", 0)
+        if self.portrait or not h or h <= self.H:
+            return []
+        return ["-vf", f"scale={h * 16 // 9}:{h}:flags=lanczos"]
 
     def _camera(self, img: Image.Image, move: str, p: float) -> Image.Image:
         sw, sh = img.size
@@ -593,8 +603,11 @@ class Film:
             "ffmpeg", "-y", "-loglevel", "error",
             "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{self.W}x{self.H}", "-r", str(self.fps), "-i", "-",
             "-i", str(audio_path),
-            "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
+            *self.scale_args,
+            "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high", "-pix_fmt", "yuv420p",
+            "-g", str(self.fps * 2), "-bf", "2", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+            "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(out)],
+            stdin=subprocess.PIPE)
         total = int(self.tl.duration * self.fps)
         for fi in range(total):
             proc.stdin.write(self.frame(fi).tobytes())
@@ -617,6 +630,7 @@ def make_video(shots, images, cfg, work: Path, out: Path, *, portrait: bool, tit
     tl.music = audio.mix(voice, mixed, tl.duration, seed, ROOT / "assets" / "music")
     film = Film(shots, images, tl, size, cfg["fps"], title, cfg["channel_name"], end_line, title_image,
                 portrait or cfg.get("burn_captions", False), seed, cfg.get("ui", {}).get("thanks", "Thanks for watching!"))
+    film.upload_height = cfg.get("upload_height", 0)
     log(f"  rendering {tag} ({tl.duration:.0f}s)")
     film.encode(mixed, out, log)
     return tl

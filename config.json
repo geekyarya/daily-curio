@@ -3,7 +3,7 @@
   "tagline": "रहस्य, अनसुलझे सवाल और अनसुने सच",
   "audience": "Hindi-speaking viewers in India and abroad (teens and adults) who love mysteries, unexplained events and little-known true stories",
   "language": "hi",
-  "fps": 24,
+  "fps": 30,
   "burn_captions": true,
   "ai_disclosure": false,
   "formats": [
@@ -122,5 +122,6 @@
     "video": "13:00",
     "_help": "Uploads are scheduled to go live at the next of these times (UTC). 07:00 UTC = 12:30 IST, 13:00 UTC = 18:30 IST."
   },
-  "ai_label": true
+  "ai_label": true,
+  "upload_height": 1440
 }
