@@ -90,7 +90,7 @@ def tts_line(text: str, voice: dict, workdir: Path, idx, log=print) -> np.ndarra
         except Exception as e:  # noqa: BLE001
             log(f"    edge-tts failed (attempt {attempt+1}): {e}")
     if shutil.which("espeak-ng"):
-        subprocess.run(["espeak-ng", "-s", "140", "-w", str(wav), text], check=True)
+        subprocess.run(["espeak-ng", "-s", "210", "-w", str(wav), text], check=True)
         tmp = workdir / f"line_{idx}_r.wav"
         _to_wav(wav, tmp)
         return read_wav(tmp)
