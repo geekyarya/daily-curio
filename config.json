@@ -1,51 +1,54 @@
 {
   "channel_name": "Daily Curio",
-  "tagline": "हर दिन नए मज़ेदार Facts",
-  "audience": "Hindi-speaking viewers in India and abroad (teens and adults) who love quick, surprising facts",
+  "tagline": "रहस्य, अनसुलझे सवाल और अनसुने सच",
+  "audience": "Hindi-speaking viewers in India and abroad (teens and adults) who love mysteries, unexplained events and little-known true stories",
   "language": "hi",
   "fps": 24,
   "burn_captions": true,
   "ai_disclosure": false,
   "formats": [
     "top10",
+    "mystery",
     "top5"
   ],
   "format_specs": {
     "top10": {
-      "label": "Top 10 list of quick random facts",
+      "label": "Top 10 countdown of mysteries / unknown facts",
       "items": 10,
-      "words": 900,
+      "words": 950,
       "shots": "28-36"
     },
+    "mystery": {
+      "label": "single mystery explained as a documentary story",
+      "items": 0,
+      "words": 900,
+      "shots": "26-34"
+    },
     "top5": {
-      "label": "Top 5 list of quick random facts",
+      "label": "Top 5 countdown of mysteries / unknown facts",
       "items": 5,
-      "words": 500,
-      "shots": "18-24"
+      "words": 550,
+      "shots": "16-22"
     }
   },
   "short_seconds": 45,
   "categories": [
-    "mind-blowing science",
-    "weird animal facts",
-    "the human body",
-    "space and planets",
-    "food and drink",
-    "India: surprising facts",
-    "world geography and countries",
-    "everyday things we never notice",
-    "psychology and the brain",
-    "technology and gadgets",
-    "oceans and deep sea",
-    "money and business",
-    "sports and records",
-    "history's strangest moments",
-    "nature and plants",
-    "inventions and discoveries",
-    "language and words",
-    "weather and natural phenomena",
-    "world records and extremes",
-    "mixed random facts"
+    "unsolved mysteries of the world",
+    "mysterious places in India",
+    "ancient engineering mysteries",
+    "lost civilizations and cities",
+    "mysteries of the ocean and deep sea",
+    "strange disappearances (ships, planes, expeditions)",
+    "eerie natural phenomena with surprising explanations",
+    "mysterious archaeological discoveries",
+    "space mysteries and strange signals",
+    "haunted-place legends and what science says",
+    "mysteries of the human brain and body",
+    "forbidden and restricted places on Earth",
+    "strange true stories from Indian history",
+    "mysterious animals and creatures (cryptids vs reality)",
+    "objects that shouldn't exist",
+    "real-life coincidences and unexplained events"
   ],
   "text_models": [
     "gemini-3.8-flash"
@@ -64,8 +67,8 @@
       768,
       1344
     ],
-    "style": "hand-drawn graphic novel illustration, clean ink line art with warm watercolor and gouache shading, cinematic composition, expressive characters with natural faces, detailed believable backgrounds, soft golden light, storybook realism, no text, no letters, no captions, no watermark, no logos",
-    "thumbnail_style": "hyper-vibrant semi-realistic 3D caricature illustration, exaggerated expressive face, glowing rim light, saturated blue and orange background with light rays, high contrast, ultra detailed, one clear subject filling the frame, no text, no letters, no watermark"
+    "style": "cinematic photorealistic film still, moody dramatic lighting, volumetric fog and light rays, 35mm lens, shallow depth of field, documentary realism, rich shadows, highly detailed, no text, no letters, no captions, no watermark, no logos",
+    "thumbnail_style": "photorealistic cinematic dramatic scene, mysterious atmosphere, glowing light in darkness, high contrast, teal and orange color grade, ultra detailed, one clear subject, leave the top fifth clear, no text, no letters, no watermark"
   },
   "narrator_voice": {
     "voice": "hi-IN-MadhurNeural",
@@ -76,16 +79,16 @@
     "made_for_kids": false,
     "category_id": "27",
     "default_tags": [
-      "facts in hindi",
+      "mystery in hindi",
+      "unsolved mysteries",
+      "रहस्य",
+      "rahasya",
+      "mysterious facts",
+      "unknown facts in hindi",
       "amazing facts",
-      "random facts",
-      "top 10 facts",
-      "rochak tathya",
-      "interesting facts hindi",
-      "did you know",
-      "hindi facts",
-      "रोचक तथ्य",
-      "मज़ेदार तथ्य"
+      "hindi documentary",
+      "अनसुलझे रहस्य",
+      "facts in hindi"
     ],
     "playlist_id": ""
   },
@@ -110,13 +113,14 @@
   },
   "ui": {
     "thanks": "देखने के लिए शुक्रिया!",
-    "end_line": "रोज़ नए मज़ेदार Facts के लिए Subscribe करें",
-    "footer": "{channel}: हर दिन नए मज़ेदार और हैरान कर देने वाले Facts। रोज़ नए वीडियो के लिए Subscribe करें।",
+    "end_line": "रोज़ एक नए रहस्य के लिए Subscribe करें",
+    "footer": "{channel}: हर दिन एक नया रहस्य और अनसुने सच। रोज़ नए वीडियो के लिए Subscribe करें।",
     "full_video": "पूरा वीडियो देखें: \"{title}\" हमारे चैनल पर।"
   },
   "publish_times_utc": {
     "short": "07:00",
     "video": "13:00",
     "_help": "Uploads are scheduled to go live at the next of these times (UTC). 07:00 UTC = 12:30 IST, 13:00 UTC = 18:30 IST."
-  }
+  },
+  "ai_label": true
 }

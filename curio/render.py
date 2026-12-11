@@ -356,6 +356,71 @@ def chapter_card(text: str, W: int, H: int) -> Image.Image:
 
 # ----------------------------------------------------------------------------- film
 
+CLIP_EXTS = {".mp4", ".mov", ".webm", ".m4v"}
+
+
+def grade(img: Image.Image) -> Image.Image:
+    """Cinematic 'mystery' grade for stills: a little less colour, more contrast, cool shadows."""
+    from PIL import ImageEnhance
+    img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(0.85)).enhance(1.07)
+    return Image.blend(img, Image.new("RGB", img.size, (18, 32, 52)), 0.07)
+
+
+CLIP_GRADE = "eq=saturation=0.85:contrast=1.07,colorbalance=bs=0.05:bm=0.02:rs=-0.02"
+
+
+class Clip:
+    """Streams a stock-footage clip as frames for one shot (decoded on demand, so memory stays small)."""
+
+    def __init__(self, path: Path, W: int, H: int, fps: int, t0: float, need: float):
+        self.path, self.W, self.H, self.fps, self.t0, self.need = path, W, H, fps, t0, need
+        self.proc = None
+        self.idx = -1
+        self.last: Image.Image | None = None
+
+    def _open(self):
+        dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0",
+                                    str(self.path)], capture_output=True, text=True).stdout.strip() or 0) or 1.0
+        slow = min(max(self.need / dur, 1.0), 1.5)  # stretch short clips a little before looping them
+        vf = (f"setpts={slow:.3f}*PTS,fps={self.fps},scale={self.W}:{self.H}:force_original_aspect_ratio=increase,"
+              f"crop={self.W}:{self.H},{CLIP_GRADE}")
+        self.proc = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-stream_loop", "-1", "-i", str(self.path),
+                                      "-vf", vf, "-t", f"{self.need:.2f}", "-an", "-f", "rawvideo",
+                                      "-pix_fmt", "rgb24", "-"], stdout=subprocess.PIPE)
+
+    def frame(self, t: float) -> Image.Image:
+        if self.proc is None:
+            self._open()
+        k = max(0, int((t - self.t0) * self.fps))
+        size = self.W * self.H * 3
+        while self.idx < k:
+            buf = self.proc.stdout.read(size)
+            if len(buf) < size:
+                break
+            self.last = Image.frombytes("RGB", (self.W, self.H), buf)
+            self.idx += 1
+        return (self.last or Image.new("RGB", (self.W, self.H))).copy()
+
+    def poster(self) -> Image.Image:
+        out = subprocess.run(["ffmpeg", "-loglevel", "error", "-ss", "1", "-i", str(self.path), "-frames:v", "1",
+                              "-vf", f"scale={self.W}:{self.H}:force_original_aspect_ratio=increase,crop={self.W}:{self.H},"
+                              f"{CLIP_GRADE}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"], capture_output=True).stdout
+        if len(out) >= self.W * self.H * 3:
+            return Image.frombytes("RGB", (self.W, self.H), out[: self.W * self.H * 3])
+        return Image.new("RGB", (self.W, self.H))
+
+    def close(self):
+        if self.proc:
+            self.proc.kill()
+
+
+def vignette(W: int, H: int, strength: int = 120) -> Image.Image:
+    m = Image.radial_gradient("L").resize((W, H), Image.BILINEAR).point(lambda v: int(max(0, v - 90) / 165 * strength))
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+    out.putalpha(m)
+    return out
+
+
 class Film:
     def __init__(self, shots: list[Shot], images: list[Path], tl: Timeline, size: tuple[int, int], fps: int,
                  title: str, channel: str, end_line: str, title_image: Path | None, captions: bool, seed: int,
@@ -364,8 +429,17 @@ class Film:
         self.W, self.H = size
         self.portrait = self.H > self.W
         self.captions = captions
-        self.src = [self._prep(p, 1.16) for p in images]  # headroom for camera moves
-        self.fx = [Particles(s.effect, self.W, self.H, seed + i) for i, s in enumerate(shots)]
+        self.src = []
+        for i, p in enumerate(images):
+            if Path(p).suffix.lower() in CLIP_EXTS:  # real footage
+                a, b = tl.shots[i]
+                last = i == len(images) - 1
+                self.src.append(Clip(Path(p), self.W, self.H, fps, a - XFADE / 2, (b - a) + XFADE + (tl.outro + 1 if last else 0)))
+            else:
+                self.src.append(grade(self._prep(p, 1.16)))  # headroom for camera moves
+        self.fx = [Particles("none" if isinstance(self.src[i], Clip) else s.effect, self.W, self.H, seed + i)
+                   for i, s in enumerate(shots)]
+        self.vig = vignette(self.W, self.H)
         rnd = random.Random(seed)
         self.moves = [s.camera if s.camera != "still" else rnd.choice(["zoom_in", "zoom_out"]) for s in shots]
         maxw = int(self.W * 0.86)
@@ -380,8 +454,9 @@ class Film:
         # second camera angle per shot: a close-up on a random part of the picture (a "cut" mid-shot)
         self.close = [(rnd.uniform(.3, .7), rnd.uniform(.3, .6), rnd.uniform(1.3, 1.45)) for _ in shots]
         self.mark = self._watermark(channel)
-        self.title_bg = self._prep(title_image, 1.12) if title_image else self.src[0]
-        last = self.src[-1].resize((self.W, self.H), Image.BILINEAR)
+        first = self.src[0].poster() if isinstance(self.src[0], Clip) else self.src[0]
+        self.title_bg = grade(self._prep(title_image, 1.12)) if title_image else cover(first, (int(self.W * 1.12), int(self.H * 1.12)))
+        last = self.src[-1].poster() if isinstance(self.src[-1], Clip) else self.src[-1].resize((self.W, self.H), Image.BILINEAR)
         self.end_bg = Image.blend(last.filter(ImageFilter.GaussianBlur(14)), Image.new("RGB", last.size, "#120c06"), 0.45)
         self.cap_cache: dict[int, Image.Image] = {}
 
@@ -434,6 +509,8 @@ class Film:
     def _shot_frame(self, i: int, t: float) -> Image.Image:
         a, b = self.tl.shots[i]
         d = b - a
+        if isinstance(self.src[i], Clip):
+            return self.src[i].frame(t)
         if d > 7.0:  # long shot: wide move for the first part, then cut to a close-up
             cut = a + d * 0.55
             if t < cut:
@@ -480,6 +557,7 @@ class Film:
             f = Image.blend(f, self._shot_frame(i + 1, t), 0.5 - (b - t) / XFADE)
         if tl.intro and i == 0 and t - a < XFADE:  # dissolve from the title card into the first shot
             f = Image.blend(self._title_frame(t), f, (t - a) / XFADE)
+        f.paste(self.vig, (0, 0), self.vig)
         card_on = i in self.cards and t - a < CARD_SECONDS
         if card_on:  # list item / chapter title, centred
             k = max(0.0, min(1.0, (t - a) / 0.3, (CARD_SECONDS - (t - a)) / 0.35))
@@ -523,6 +601,9 @@ class Film:
             if fi % (self.fps * 30) == 0:
                 log(f"    frame {fi}/{total}")
         proc.stdin.close()
+        for c in self.src:
+            if isinstance(c, Clip):
+                c.close()
         if proc.wait() != 0:
             raise RuntimeError("ffmpeg failed")
 

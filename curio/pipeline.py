@@ -27,7 +27,7 @@ def log(msg: str) -> None:
 def soften(visual: str) -> str:
     """A plainer rewording for when a safety filter wrongly flags an image prompt."""
     first = re.split(r"(?<=[.;])\s", visual.strip())[0]
-    return f"A calm, wholesome, softly lit historical scene: {first.strip(' ,.')}"
+    return f"A calm, softly lit cinematic scene: {first.strip(' ,.')}"
 
 
 def draw(gen, visual: str, size, seed: int, out: Path) -> Path | None:
@@ -39,11 +39,21 @@ def draw(gen, visual: str, size, seed: int, out: Path) -> Path | None:
     return None
 
 
-def illustrate(gen, shots, size, img_dir: Path, tag: str, seed: int) -> list[Path]:
-    """Draw every shot; if one image can't be made at all, reuse a neighbour instead of failing the run."""
+def illustrate(gen, shots, size, img_dir: Path, tag: str, seed: int, footage=None) -> list[Path]:
+    """Real stock footage where the script asks for it, else a realistic AI image; if a shot gets neither,
+    reuse a neighbour instead of failing the run."""
     paths: list[Path | None] = []
+    portrait = size[1] > size[0]
     for i, s in enumerate(shots):
-        log(f"  {tag} image {i + 1}/{len(shots)}")
+        clip = None
+        if footage and s.footage:
+            est = max(4.0, len(s.narration.split()) / 2.6)  # rough seconds of narration for this shot
+            clip = footage.fetch(s.footage, portrait, est, img_dir / f"{tag}_{i:02d}.mp4")
+        if clip:
+            log(f"  {tag} shot {i + 1}/{len(shots)}: footage ({s.footage})")
+            paths.append(clip)
+            continue
+        log(f"  {tag} shot {i + 1}/{len(shots)}: image")
         paths.append(draw(gen, s.visual, size, seed + i * 101, img_dir / f"{tag}_{i:02d}.jpg"))
     good = [p for p in paths if p]
     if len(good) < max(2, len(paths) * 0.7):
@@ -53,6 +63,15 @@ def illustrate(gen, shots, size, img_dir: Path, tag: str, seed: int) -> list[Pat
             paths[i] = next((paths[j] for j in range(i - 1, -1, -1) if paths[j]), good[0])
             log(f"  {tag} shot {i + 1}: reusing a neighbouring image")
     return paths  # type: ignore[return-value]
+
+
+def still_of(path: Path, out: Path) -> Path:
+    """A still image for a shot (extracts a frame if it is a video clip)."""
+    if path.suffix.lower() == ".jpg":
+        return path
+    import subprocess
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", "1", "-i", str(path), "-frames:v", "1", str(out)], check=True)
+    return out
 
 
 def plan(cfg: dict, history: list[dict], fmt: str | None, topic: str | None) -> tuple[str, str]:
@@ -117,10 +136,14 @@ def main() -> int:
     thumb_src = draw(gen, thumb_prompt, land, seed, img_dir / "thumb.jpg")
     if thumb_style:
         gen.style = base_style
-    imgs = illustrate(gen, v.shots, land, img_dir, "video", seed)
-    thumb_src = thumb_src or imgs[0]
-    short_imgs = [] if args.skip_short else illustrate(gen, v.short.shots, port, img_dir, "short", seed + 7)
-    log(f"  {gen.count} new images")
+    from .footage import Footage
+    stock = Footage(log)
+    if not stock.enabled:
+        log("  no PEXELS_API_KEY secret: using AI images only")
+    imgs = illustrate(gen, v.shots, land, img_dir, "video", seed, stock)
+    thumb_src = thumb_src or still_of(next((p for p in imgs if p.suffix == ".jpg"), imgs[0]), img_dir / "thumb_fallback.jpg")
+    short_imgs = [] if args.skip_short else illustrate(gen, v.short.shots, port, img_dir, "short", seed + 7, stock)
+    log(f"  {gen.count} new images, {stock.count} stock clips")
 
     log("3/5 Producing videos")
     video_mp4, short_mp4 = out / "video.mp4", out / "short.mp4"

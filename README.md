@@ -1,21 +1,27 @@
-# Daily Curio: an automated Hindi facts YouTube channel (free services only)
+# Daily Curio: an automated Hindi mysteries & unknown-facts YouTube channel (free services only)
 
-Every day a GitHub Actions workflow writes, fact-checks, illustrates, narrates **in Hindi**, animates and uploads:
+Every day a GitHub Actions workflow writes, fact-checks, finds footage for, narrates **in Hindi**, edits and uploads:
 
-- **one long video**, alternating between a **Top 10** (~6 min) and a **Top 5** (~3–4 min) countdown of quick, surprising facts, and
-- **one vertical Short** built around the most surprising fact from that video.
+- **one long video**, rotating between a **Top 10** countdown, **one mystery explained** as a documentary story,
+  and a **Top 5** countdown, and
+- **one vertical Short** built around the most gripping moment of that video.
 
-The facts cover anything: science, animals, the human body, space, food, India, world geography, everyday things,
-psychology, technology, oceans, money, sports, records, nature, inventions, language, weather and odd moments from
-history. Recently used themes are skipped. Narration, titles, on-screen text and captions are in Hindi
-(Devanagari, with common English words like "Facts"). Image prompts stay in English for the image model.
+Topics: unsolved mysteries, mysterious places in India, ancient engineering puzzles, lost cities, the deep sea,
+disappearances, eerie natural phenomena, strange discoveries, space signals, haunted-place legends vs science,
+forbidden places, odd true stories from Indian history and more. The fact-checker keeps legends labelled as legends.
+
+**Visuals are documentary-style, not cartoons:** real stock video from **Pexels** for most scenes (free API key,
+free to use, no attribution needed), and **photorealistic cinematic images** from FLUX.2 where no footage fits,
+with one cinematic colour grade and vignette over both. Because some images are realistic AI images, uploads carry
+YouTube's "altered or synthetic content" label (`"ai_label": true` in `config.json`).
 
 | Step | Service | Free allowance |
 |---|---|---|
 | Script and a separate fact-check review | Google **Gemini API** free tier | plenty: a few requests per run |
 | Illustrations (painted documentary style) | **Cloudflare Workers AI**, FLUX.2 [klein] | 10,000 neurons/day ≈ 60 images; a run uses 30–47 |
 | Hindi narration (`hi-IN-MadhurNeural`; `hi-IN-SwaraNeural` for a female voice) | Microsoft Edge neural voices (`edge-tts`) | free, no key |
-| Music | 6 curated Kevin MacLeod tracks (incompetech.com, CC BY 4.0) in `assets/music/`, credited automatically in each description; add or remove tracks freely (put their credit in `assets/music/credits.json`) | free |
+| Stock footage | **Pexels** video API (`PEXELS_API_KEY` secret, free at pexels.com/api) | 200 requests/hour, 20,000/month |
+| Music | 8 suspense/ambient Kevin MacLeod tracks (incompetech.com, CC BY 4.0) in `assets/music/`, credited automatically in each description | free |
 | Animation and encoding | Python + ffmpeg on GitHub Actions | free for public repos |
 | Publishing | YouTube Data API | 10,000 units/day; about 3,600 used per run |
 

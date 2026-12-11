@@ -48,7 +48,7 @@ def upload(yt, video: Path, title: str, description: str, tags: list[str], cfg: 
         "privacyStatus": privacy,
         "selfDeclaredMadeForKids": bool(cfg["youtube"].get("made_for_kids", False)),
         # YouTube's "altered or synthetic content" label; not required for clearly animated content
-        "containsSyntheticMedia": bool(cfg.get("ai_disclosure")),
+        "containsSyntheticMedia": bool(cfg.get("ai_label", cfg.get("ai_disclosure"))),
         "embeddable": True,
         "license": "youtube",
     }

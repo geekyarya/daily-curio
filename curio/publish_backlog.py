@@ -31,7 +31,7 @@ def main() -> None:
             yt.videos().update(part="status", body={"id": item["id"], "status": {
                 "privacyStatus": "public",
                 "selfDeclaredMadeForKids": bool(cfg["youtube"].get("made_for_kids", False)),
-                "containsSyntheticMedia": bool(cfg.get("ai_disclosure")),
+                "containsSyntheticMedia": bool(cfg.get("ai_label", cfg.get("ai_disclosure"))),
                 "embeddable": True, "license": "youtube"}}).execute()
             done += 1
             print(f"  now public: https://youtu.be/{item['id']}  {title}")

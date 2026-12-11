@@ -12,6 +12,7 @@ Effect = Literal["none", "dust", "embers", "snow", "rain", "fireflies", "sparkle
 
 class Shot(BaseModel):
     card: str          # on-screen title for the start of a list item / chapter, else ""
+    footage: str       # 2-5 word English stock-video search query, or "" to use an AI image
     visual: str
     camera: Camera
     effect: Effect
@@ -49,7 +50,13 @@ Standards:
 - Treat wars, disasters, slavery, disease and death with respect: no gore, no graphic violence, no sensationalism.
 - No hate, slurs, stereotypes or mocking of any group, religion or nationality. No partisan politics about living people.
 - No medical, legal or financial advice; no dangerous instructions.
-- Images: no living real people, no graphic injury, no hate symbols, no text in images."""
+- Images: no living real people, no graphic injury, no hate symbols, no text in images.
+Mysteries and the unexplained (this channel's niche):
+- Separate clearly what is documented, what is claimed, and what is legend ("कहा जाता है...", "लोग मानते हैं...",
+  "लेकिन scientists का कहना है..."). Never present ghosts, curses, aliens or conspiracy theories as proven.
+- When a mystery has a known or likely scientific explanation, give it (the payoff viewers come for).
+- Don't name or accuse real private individuals in crimes or disappearances; no speculation about living people.
+- Keep it eerie, not gory or terrifying: no graphic violence, bodies or self-harm."""
 
 
 def words(shots: list[Shot]) -> int:
@@ -99,8 +106,10 @@ def write_video(cfg: dict, history: list[dict], fmt: str, category: str, topic: 
                f"(e.g. 'facts about the ocean') or a mix of unrelated surprising facts.")
 
     system = f"""You are the head writer of "{cfg['channel_name']}", a Hindi YouTube channel for {cfg['audience']}.
-Every day it posts a "Top 10" or "Top 5" countdown of quick, surprising, true facts about anything: science,
-animals, the human body, space, food, India, the world, technology, psychology, everyday life and more.
+Its niche is MYSTERIES AND UNKNOWN FACTS: unexplained places and events, strange discoveries, lost civilizations,
+ancient engineering puzzles, eerie natural phenomena, mysterious ships/planes/signals, odd science, and little-known
+true stories from India and the world. Every day it posts either a "Top 10" / "Top 5" countdown or one mystery
+explained as a gripping documentary story.
 
 LANGUAGE AND TONE: Write narration, cards, title, description, tags and thumbnail_text in natural Hinglish the way
 top Indian explainer YouTubers talk: Hindi in Devanagari script, with the English words Indians really use left in
@@ -111,15 +120,21 @@ when, how much). Write numbers as digits. Write `visual` (image briefs) in ENGLI
 
 {RULES}
 
-Retention craft: open with a strong hook in the first 2 sentences (e.g. "क्या आप जानते हैं..."), keep each fact
-punchy and concrete (what it is + why it's surprising), add a quick bridge to the next fact, and save the most
-mind-blowing fact for #1. Close with a 1-line recap, ask which fact surprised viewers most in the comments, and
-invite them to subscribe for new facts every day."""
+Retention craft: open with a chilling hook in the first 2 sentences (a strange event, a question, a ticking
+detail), build suspense with concrete details (place, year, what people saw), drop small cliffhangers
+("लेकिन असली रहस्य तो अभी बाकी है..."), then deliver the reveal: what we actually know or the best explanation.
+Save the strangest mystery for #1 (or the final reveal for a story). Close with a 1-line recap, ask viewers what
+they think the answer is in the comments, and invite them to subscribe for a new mystery every day."""
 
-    shape = (f"a {spec['label']} counting down from #{spec['items']} to #1. Start with 1-2 hook/intro shots "
-             f"(card \"\"), then each fact: its first shot has a card like \"#7 · समुद्र का सबसे गहरा राज़\" "
-             f"(number, a middle dot, a short punchy Hindi heading), followed by 1-2 more shots with card \"\". "
-             f"End with 1-2 outro shots (card \"\").")
+    if spec["items"]:
+        shape = (f"a {spec['label']} counting down from #{spec['items']} to #1. Start with 1-2 hook/intro shots "
+                 f"(card \"\"), then each item: its first shot has a card like \"#7 · समुद्र का सबसे गहरा राज़\" "
+                 f"(number, a middle dot, a short punchy heading), followed by 1-2 more shots with card \"\". "
+                 f"End with 1-2 outro shots (card \"\").")
+    else:
+        shape = (f"a {spec['label']} in 4-6 chapters: 1-2 hook shots (card \"\"), then the first shot of each "
+                 f"chapter has a card like \"Part 2 · वो रात जब सब बदल गया\", ending with the reveal and 1-2 outro "
+                 f"shots (card \"\").")
 
     prompt = f"""{subject}
 Write {shape}
@@ -133,22 +148,25 @@ Recent videos - do not repeat these themes or facts:
 {recent}
 
 Field guide:
-- visual (ENGLISH): a storytelling illustration brief that SHOWS the moment, like a frame from an illustrated
-  documentary: people acting it out (who they are, what they're doing, their expression), the setting with period-
-  and place-accurate details (Indian settings and characters whenever the fact is about India or everyday life),
-  camera framing (wide / medium / close-up) and lighting. Prefer human scenes over plain objects. No text, signs,
-  logos or lettering in the image. No living real people or celebrities. Short visuals are vertical (portrait).
+- footage (ENGLISH): 2-5 word search query for REAL stock video of this moment on Pexels, e.g. "foggy forest night",
+  "ancient temple ruins", "deep ocean underwater", "old abandoned ship", "desert sand dunes aerial", "starry night
+  sky timelapse". Use generic, filmable subjects that stock libraries have. Use "" when the moment needs something
+  stock video can't show (a specific historic event, an ancient civilization in its prime, a reconstruction): then
+  the AI image is used. Aim for footage in about 60-70% of shots.
+- visual (ENGLISH): a cinematic, photorealistic film-still brief (used when footage is "" or none is found): subject,
+  setting with period/place-accurate details, camera framing, moody lighting. Realistic, not cartoon. No text,
+  signs, logos or lettering. No living real people or celebrities. Short visuals are vertical (portrait).
 - camera: slow camera move; vary it. effect: subtle animated overlay that suits the shot ("none" is common;
   "dust" for old places, "embers" for fire/heat, "snow"/"rain" for weather, "bubbles" for water, "sparkles" for
   magical/space moments, "fireflies" for night).
 - narration (Hindi): what the narrator says during the shot.
-- title (Hindi, may include English words like Facts): curiosity-driven and accurate, under 70 characters,
-  e.g. "10 ऐसे Facts जो आपका दिमाग़ हिला देंगे".
+- title (Hinglish): curiosity-driven and accurate, under 70 characters, e.g. "दुनिया के 10 अनसुलझे रहस्य जिनका जवाब
+  आज तक नहीं मिला" or "Bermuda Triangle का असली सच क्या है?".
 - thumbnail_text: 3-4 punchy Hinglish words for a two-colour headline, e.g. "समुद्र का Dark Secret!" or
-  "ये Fact चौंका देगा!". thumbnail_visual (English): one exaggerated, emotional close-up scene (a shocked or smirking
-  character with the key object), dramatic and instantly readable at a small size.
+  "आज तक अनसुलझा!". thumbnail_visual (English): one dramatic, photorealistic mysterious scene (an eerie place or
+  object, glowing light in darkness, a silhouette), high contrast and instantly readable at a small size.
 - description (Hindi): 2-4 sentences, then a blank line and 3 relevant hashtags.
-- tags: 12-18 search tags mixing Hindi and English (e.g. "रोचक तथ्य", "facts in hindi")."""
+- tags: 12-18 search tags mixing Hindi and English (e.g. "रहस्य", "mystery in hindi", "unsolved mysteries")."""
 
     feedback, problems = "", []
     for attempt in range(1, 5):
@@ -170,8 +188,9 @@ Field guide:
 
 
 def review_video(llm, v: Video, cfg: dict) -> Review:
-    system = ("You are a meticulous fact-checker and standards editor for a Hindi educational YouTube channel. "
-              "Check every factual claim against well-established scientific and historical consensus. "
+    system = ("You are a meticulous fact-checker and standards editor for a Hindi mysteries & facts YouTube channel. "
+              "Check every factual claim against well-established scientific and historical consensus, and make sure "
+              "legends, claims and theories are clearly labelled as such, never stated as fact. "
               "Also check that the Hindi is natural and correct. Write the issues in English.")
     prompt = (f"Rules:\n{RULES}\n\nScript (JSON):\n{v.model_dump_json(indent=1)}\n\n"
               "Reject (approved=false) if ANY claim is false, a myth stated as fact, an invented quote, an overly precise "

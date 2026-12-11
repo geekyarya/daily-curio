@@ -1,35 +1,99 @@
 {
   "title": "5 ऐसे Facts जो आपको हैरान कर देंगे",
   "description": "शहद से लेकर ऑक्टोपस तक, ये 5 Facts आपकी सोच बदल देंगे।\n\n#facts #hindifacts #रोचकतथ्य",
-  "tags": ["रोचक तथ्य", "facts in hindi", "amazing facts"],
+  "tags": [
+    "रोचक तथ्य",
+    "facts in hindi",
+    "amazing facts"
+  ],
   "thumbnail_visual": "A glowing jar of golden honey in an ancient Egyptian tomb lit by a torch",
   "thumbnail_text": "यकीन नहीं होगा!",
   "shots": [
-    {"card": "", "visual": "A curious person looking at a glowing question mark in a starry sky", "camera": "zoom_in", "effect": "sparkles",
-     "narration": "क्या आप जानते हैं कि हमारे आस पास की दुनिया में कितने अजीब राज़ छुपे हैं? आज हम ऐसे 5 Facts देखेंगे जो आपको हैरान कर देंगे।"},
-    {"card": "#5 · शहद कभी ख़राब नहीं होता", "visual": "A jar of golden honey inside an ancient Egyptian tomb, torch light", "camera": "pan_right", "effect": "dust",
-     "narration": "नंबर 5. शहद कभी ख़राब नहीं होता। Scientists को मिस्र के पुराने मक़बरों में हज़ारों साल पुराना शहद मिला, और वो आज भी खाने लायक था।"},
-    {"card": "#4 · ऑक्टोपस के तीन दिल", "visual": "A blue octopus swimming in a deep ocean with light rays", "camera": "zoom_out", "effect": "bubbles",
-     "narration": "नंबर 4. ऑक्टोपस के तीन दिल होते हैं, और उसका ख़ून नीले रंग का होता है।"},
-    {"card": "#3 · केला एक बेरी है", "visual": "A bunch of bananas next to strawberries on a wooden table", "camera": "pan_left", "effect": "none",
-     "narration": "नंबर 3. Botany के हिसाब से केला एक बेरी है, लेकिन स्ट्रॉबेरी बेरी नहीं है।"},
-    {"card": "#2 · शुक्र ग्रह का दिन", "visual": "Planet Venus glowing with thick clouds against deep space", "camera": "zoom_in", "effect": "sparkles",
-     "narration": "नंबर 2. शुक्र ग्रह पर एक दिन, वहाँ के एक साल से भी लंबा होता है।"},
-    {"card": "#1 · हमारी हड्डियाँ", "visual": "A glowing blue x-ray style illustration of a human skeleton", "camera": "pan_up", "effect": "none",
-     "narration": "और नंबर 1. जन्म के समय बच्चे के शरीर में लगभग 300 हड्डियाँ होती हैं, लेकिन बड़े होने तक ये जुड़कर 206 रह जाती हैं।"},
-    {"card": "", "visual": "A cozy room at night with a glowing lamp and books", "camera": "zoom_out", "effect": "fireflies",
-     "narration": "आपको कौन सा Fact सबसे ज़्यादा हैरान करने वाला लगा? Comment में बताइए, और रोज़ नए Facts के लिए Subscribe कीजिए।"}
+    {
+      "card": "",
+      "visual": "A curious person looking at a glowing question mark in a starry sky",
+      "camera": "zoom_in",
+      "effect": "sparkles",
+      "narration": "क्या आप जानते हैं कि हमारे आस पास की दुनिया में कितने अजीब राज़ छुपे हैं? आज हम ऐसे 5 Facts देखेंगे जो आपको हैरान कर देंगे।",
+      "footage": "starry night sky timelapse"
+    },
+    {
+      "card": "#5 · शहद कभी ख़राब नहीं होता",
+      "visual": "A jar of golden honey inside an ancient Egyptian tomb, torch light",
+      "camera": "pan_right",
+      "effect": "dust",
+      "narration": "नंबर 5. शहद कभी ख़राब नहीं होता। Scientists को मिस्र के पुराने मक़बरों में हज़ारों साल पुराना शहद मिला, और वो आज भी खाने लायक था।",
+      "footage": "old market street"
+    },
+    {
+      "card": "#4 · ऑक्टोपस के तीन दिल",
+      "visual": "A blue octopus swimming in a deep ocean with light rays",
+      "camera": "zoom_out",
+      "effect": "bubbles",
+      "narration": "नंबर 4. ऑक्टोपस के तीन दिल होते हैं, और उसका ख़ून नीले रंग का होता है।",
+      "footage": "deep ocean underwater"
+    },
+    {
+      "card": "#3 · केला एक बेरी है",
+      "visual": "A bunch of bananas next to strawberries on a wooden table",
+      "camera": "pan_left",
+      "effect": "none",
+      "narration": "नंबर 3. Botany के हिसाब से केला एक बेरी है, लेकिन स्ट्रॉबेरी बेरी नहीं है।",
+      "footage": ""
+    },
+    {
+      "card": "#2 · शुक्र ग्रह का दिन",
+      "visual": "Planet Venus glowing with thick clouds against deep space",
+      "camera": "zoom_in",
+      "effect": "sparkles",
+      "narration": "नंबर 2. शुक्र ग्रह पर एक दिन, वहाँ के एक साल से भी लंबा होता है।",
+      "footage": "planet space"
+    },
+    {
+      "card": "#1 · हमारी हड्डियाँ",
+      "visual": "A glowing blue x-ray style illustration of a human skeleton",
+      "camera": "pan_up",
+      "effect": "none",
+      "narration": "और नंबर 1. जन्म के समय बच्चे के शरीर में लगभग 300 हड्डियाँ होती हैं, लेकिन बड़े होने तक ये जुड़कर 206 रह जाती हैं।",
+      "footage": ""
+    },
+    {
+      "card": "",
+      "visual": "A cozy room at night with a glowing lamp and books",
+      "camera": "zoom_out",
+      "effect": "fireflies",
+      "narration": "आपको कौन सा Fact सबसे ज़्यादा हैरान करने वाला लगा? Comment में बताइए, और रोज़ नए Facts के लिए Subscribe कीजिए।",
+      "footage": "night city lights"
+    }
   ],
   "short": {
     "title": "शहद कभी ख़राब नहीं होता?!",
     "description": "हज़ारों साल पुराना शहद आज भी खाने लायक है!",
     "shots": [
-      {"card": "", "visual": "Vertical close-up of golden honey dripping from a spoon", "camera": "zoom_in", "effect": "none",
-       "narration": "शहद कभी ख़राब नहीं होता!"},
-      {"card": "", "visual": "Vertical view of an ancient Egyptian tomb with clay jars", "camera": "pan_up", "effect": "dust",
-       "narration": "मिस्र के मक़बरों में हज़ारों साल पुराना शहद मिला, और वो आज भी खाने लायक था।"},
-      {"card": "", "visual": "Vertical view of bees on a honeycomb in warm light", "camera": "zoom_out", "effect": "sparkles",
-       "narration": "इसकी वजह है इसमें बहुत कम पानी और एक नेचुरल एसिड। है ना कमाल?"}
+      {
+        "card": "",
+        "visual": "Vertical close-up of golden honey dripping from a spoon",
+        "camera": "zoom_in",
+        "effect": "none",
+        "narration": "शहद कभी ख़राब नहीं होता!",
+        "footage": "honey dripping"
+      },
+      {
+        "card": "",
+        "visual": "Vertical view of an ancient Egyptian tomb with clay jars",
+        "camera": "pan_up",
+        "effect": "dust",
+        "narration": "मिस्र के मक़बरों में हज़ारों साल पुराना शहद मिला, और वो आज भी खाने लायक था।",
+        "footage": "honey dripping"
+      },
+      {
+        "card": "",
+        "visual": "Vertical view of bees on a honeycomb in warm light",
+        "camera": "zoom_out",
+        "effect": "sparkles",
+        "narration": "इसकी वजह है इसमें बहुत कम पानी और एक नेचुरल एसिड। है ना कमाल?",
+        "footage": "honey dripping"
+      }
     ]
   }
 }
