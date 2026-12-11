@@ -1,6 +1,5 @@
-request 2026-11-28T06:51:36Z
+request 2026-12-11T22:35:47Z
 format=top5
 publish=yes
 privacy=private
 short=no
-providers=cloudflare_schnell,cloudflare_flux2
