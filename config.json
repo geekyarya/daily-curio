@@ -71,7 +71,7 @@
     "thumbnail_style": "photorealistic cinematic dramatic scene, mysterious atmosphere, glowing light in darkness, high contrast, teal and orange color grade, ultra detailed, one clear subject, leave the top fifth clear, no text, no letters, no watermark"
   },
   "narrator_voice": {
-    "voice": "hi-IN-MadhurNeural",
+    "voice": "en-US-AndrewMultilingualNeural",
     "rate": "+50%",
     "pitch": "+0Hz"
   },
@@ -123,5 +123,6 @@
     "_help": "Uploads are scheduled to go live at the next of these times (UTC). 07:00 UTC = 12:30 IST, 13:00 UTC = 18:30 IST."
   },
   "ai_label": true,
-  "upload_height": 1440
+  "upload_height": 1440,
+  "thumbnail_layout": "mystery"
 }

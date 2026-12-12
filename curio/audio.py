@@ -171,7 +171,43 @@ VOICE_FX = ("highpass=f=75,equalizer=f=180:t=q:w=1.1:g=2.5,equalizer=f=3200:t=q:
             "deesser=i=0.35,acompressor=threshold=-20dB:ratio=3:attack=8:release=180:makeup=2")
 
 
-def mix(voice_wav: Path, out_wav: Path, seconds: float, seed: int, music_dir: Path, music_db: float = -6.0) -> list[str]:
+def _whoosh(sr: int, dur: float = 0.7) -> np.ndarray:
+    """Airy whoosh: band-passed noise sweeping upward with a soft swell."""
+    rnd = np.random.default_rng(7)
+    n = int(sr * dur)
+    noise = rnd.standard_normal(n).astype(np.float32)
+    out, lp = np.zeros(n, np.float32), 0.0
+    for i in range(n):  # one-pole low-pass whose cutoff rises over time: dull rush -> brighter air
+        lp += (0.02 + 0.25 * (i / n)) * (noise[i] - lp)
+        out[i] = lp
+    out = out - np.convolve(out, np.ones(64) / 64, mode="same")  # take off the rumble
+    env = np.sin(np.linspace(0, np.pi, n)) ** 2
+    return out / (np.abs(out).max() + 1e-6) * env * 0.6
+
+
+def _impact(sr: int, dur: float = 1.6) -> np.ndarray:
+    """Low cinematic hit: falling sine thump plus a short noise transient."""
+    t = np.arange(int(sr * dur)) / sr
+    f = 55 + 60 * np.exp(-t * 9)
+    body = np.sin(2 * np.pi * np.cumsum(f) / sr) * np.exp(-t * 2.6)
+    click = np.random.default_rng(3).standard_normal(len(t)) * np.exp(-t * 60) * 0.25
+    return ((body + click) / 1.3 * 0.8).astype(np.float32)
+
+
+def sfx_track(events: list[tuple[float, str]], seconds: float, out: Path, sr: int = 48000) -> Path:
+    """Render whooshes/impacts at the given times into one WAV that is mixed under the voice."""
+    track = np.zeros(int(sr * (seconds + 2)), np.float32)
+    sounds = {"whoosh": _whoosh(sr), "impact": _impact(sr)}
+    for t, kind in events:
+        snd = sounds[kind]
+        i = max(0, int(t * sr))
+        track[i:i + len(snd)] += snd[: max(0, len(track) - i)]
+    write_wav(out, track[: int(sr * seconds)], sr)
+    return out
+
+
+def mix(voice_wav: Path, out_wav: Path, seconds: float, seed: int, music_dir: Path, music_db: float = -6.0,
+        sfx_wav: Path | None = None) -> list[str]:
     """Polish the narration, lay a ducked music bed under it, master to YouTube loudness. Returns tracks used."""
     tracks = playlist(music_dir, seconds, seed)
     used = [t.name for t in tracks]
@@ -190,13 +226,16 @@ def mix(voice_wav: Path, out_wav: Path, seconds: float, seed: int, music_dir: Pa
     fade_start = max(0.0, seconds - 4)
     raw = out_wav.with_name(out_wav.stem + "_raw.wav")
     subprocess.run([
-        "ffmpeg", "-y", "-loglevel", "error", "-i", str(voice_wav), *inputs, "-filter_complex",
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(voice_wav), *inputs,
+        *(["-i", str(sfx_wav)] if sfx_wav else []), "-filter_complex",
         chain +
         f"[0:a]aresample=44100,{VOICE_FX},asplit=2[v][vs];"
         f"[{prev}]atrim=0:{seconds:.2f},volume={music_db}dB,afade=t=in:d=1.5,afade=t=out:st={fade_start:.2f}:d=4[m];"
         # duck the music ~9 dB while someone speaks, release smoothly in pauses
         "[m][vs]sidechaincompress=threshold=0.015:ratio=8:attack=40:release=650:makeup=1[md];"
-        "[v][md]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9[out]",
+        + (f"[{len(tracks) + 1}:a]aresample=44100,volume=-9dB[fx];[v][md][fx]amix=inputs=3:duration=first:normalize=0,"
+           if sfx_wav else "[v][md]amix=inputs=2:duration=first:normalize=0,")
+        + "alimiter=limit=0.9[out]",
         "-map", "[out]", "-ac", "2", "-ar", "48000", str(raw)], check=True)
     master(raw, out_wav)
     return used

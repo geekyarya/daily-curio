@@ -65,6 +65,21 @@ def illustrate(gen, shots, size, img_dir: Path, tag: str, seed: int, footage=Non
     return paths  # type: ignore[return-value]
 
 
+def youtube_chapters(shots, tl) -> str:
+    """Timestamps for each list item / chapter card, so YouTube shows chapters on the progress bar.
+    YouTube needs: first at 0:00, at least 3 chapters, each at least 10 seconds long."""
+    def ts(sec: float) -> str:
+        sec = int(sec)
+        return f"{sec // 3600}:{sec // 60 % 60:02d}:{sec % 60:02d}" if sec >= 3600 else f"{sec // 60}:{sec % 60:02d}"
+    marks = [(0.0, "शुरुआत")]
+    for i, s in enumerate(shots):
+        if s.card and tl.shots[i][0] - marks[-1][0] >= 10:
+            marks.append((tl.shots[i][0], s.card))
+    if len(marks) < 3:
+        return ""
+    return "\n\nChapters:\n" + "\n".join(f"{ts(t)} {name}" for t, name in marks)
+
+
 def still_of(path: Path, out: Path) -> Path:
     """A still image for a shot (extracts a frame if it is a video clip)."""
     if path.suffix.lower() == ".jpg":
@@ -139,7 +154,7 @@ def main() -> int:
     from .footage import Footage
     stock = Footage(log)
     if not stock.enabled:
-        log("  no PEXELS_API_KEY secret: using AI images only")
+        log("  no PIXABAY_API_KEY / PEXELS_API_KEY secret: using AI images only")
     imgs = illustrate(gen, v.shots, land, img_dir, "video", seed, stock)
     thumb_src = thumb_src or still_of(next((p for p in imgs if p.suffix == ".jpg"), imgs[0]), img_dir / "thumb_fallback.jpg")
     short_imgs = [] if args.skip_short else illustrate(gen, v.short.shots, port, img_dir, "short", seed + 7, stock)
@@ -152,7 +167,9 @@ def main() -> int:
     tl = make_video(v.shots, imgs, cfg, work, video_mp4, portrait=False, title=v.title, end_line=end_line,
                     title_image=thumb_src, seed=seed, tag="video", log=log)
     write_srt(tl, out / "video.srt")
-    thumbnail(thumb_src, v.thumbnail_text or v.title, out / "thumbnail.jpg")
+    from .render import thumbnail_mystery
+    (thumbnail_mystery if cfg.get("thumbnail_layout") == "mystery" else thumbnail)(
+        thumb_src, v.thumbnail_text or v.title, out / "thumbnail.jpg")
     if not args.skip_short:
         stl = make_video(v.short.shots, short_imgs, cfg, work, short_mp4, portrait=True, title=v.short.title,
                    end_line=end_line, title_image=None, seed=seed + 1, tag="short", log=log)
@@ -162,11 +179,12 @@ def main() -> int:
     used = tl.music + (stl.music if not args.skip_short else [])
     music_lines = [credits[t] for t in dict.fromkeys(used) if t in credits]
     music_credit = ("\n\nMusic:\n" + "\n".join(music_lines)) if music_lines else ""
+    chapters = youtube_chapters(v.shots, tl)
     tags = list(dict.fromkeys(v.tags + cfg["youtube"]["default_tags"]))
     footer = "\n\n" + ui.get("footer", "{channel}: a new video every day.").format(channel=cfg["channel_name"])
     if cfg.get("ai_disclosure"):
         footer += "\nScript, narration and illustrations were made with the help of AI tools and fact-checked."
-    desc = v.description + footer + music_credit
+    desc = v.description + chapters + footer + music_credit
     full = ui.get("full_video", 'Full video: "{title}" on our channel.').format(title=v.title)
     short_desc = f"{v.short.description}\n\n{full}{footer}{music_credit}\n#shorts"
     (out / "description.txt").write_text(desc)

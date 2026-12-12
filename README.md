@@ -19,8 +19,8 @@ YouTube's "altered or synthetic content" label (`"ai_label": true` in `config.js
 |---|---|---|
 | Script and a separate fact-check review | Google **Gemini API** free tier | plenty: a few requests per run |
 | Illustrations (painted documentary style) | **Cloudflare Workers AI**, FLUX.2 [klein] | 10,000 neurons/day ≈ 60 images; a run uses 30–47 |
-| Hindi narration (`hi-IN-MadhurNeural`; `hi-IN-SwaraNeural` for a female voice) | Microsoft Edge neural voices (`edge-tts`) | free, no key |
-| Stock footage | **Pexels** video API (`PEXELS_API_KEY` secret, free at pexels.com/api) | 200 requests/hour, 20,000/month |
+| Narration: `en-US-AndrewMultilingualNeural` reading Hindi at 1.5x (picked by Whisper transcription accuracy + natural prosody) | Microsoft Edge neural voices (`edge-tts`) | free, no key |
+| Stock footage | **Pixabay** video API (`PIXABAY_API_KEY` secret; free key at pixabay.com/api/docs once logged in). Pexels (`PEXELS_API_KEY`) also works if you have a key | Pixabay: 100 requests/minute |
 | Music | 8 suspense/ambient Kevin MacLeod tracks (incompetech.com, CC BY 4.0) in `assets/music/`, credited automatically in each description | free |
 | Animation and encoding | Python + ffmpeg on GitHub Actions | free for public repos |
 | Publishing | YouTube Data API | 10,000 units/day; about 3,600 used per run |

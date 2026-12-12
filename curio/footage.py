@@ -1,4 +1,6 @@
-"""Real stock video from Pexels (free API key, free to use, no attribution required).
+"""Real stock video from Pixabay or Pexels (free API keys, free to use, no attribution required).
+
+Set PIXABAY_API_KEY (https://pixabay.com/api/docs/, key shown there once you're logged in) and/or PEXELS_API_KEY.
 
 Each shot can carry a short English `footage` search query. We pick an HD clip in the right orientation,
 skip clips already used in this video, and download it. Shots with no query (or no good match) fall back to a
@@ -18,13 +20,14 @@ API = "https://api.pexels.com/videos/search"
 class Footage:
     def __init__(self, log=print):
         self.key = os.environ.get("PEXELS_API_KEY", "").strip()
-        self.used: set[int] = set()
+        self.pixabay = os.environ.get("PIXABAY_API_KEY", "").strip()
+        self.used: set = set()
         self.log = log
         self.count = 0
 
     @property
     def enabled(self) -> bool:
-        return bool(self.key)
+        return bool(self.key or self.pixabay)
 
     def fetch(self, query: str, portrait: bool, min_seconds: float, out: Path) -> Path | None:
         """Download a matching clip to `out` (.mp4). Returns None if nothing suitable was found."""
@@ -32,6 +35,57 @@ class Footage:
             return None
         if out.exists():
             return out
+        if self.pixabay:
+            got = self._pixabay(query, portrait, min_seconds, out)
+            if got or not self.key:
+                return got
+        return self._pexels(query, portrait, min_seconds, out)
+
+    def _download(self, url: str, out: Path) -> bool:
+        try:
+            with requests.get(url, stream=True, timeout=120) as d:
+                d.raise_for_status()
+                with open(out, "wb") as fh:
+                    for chunk in d.iter_content(1 << 16):
+                        fh.write(chunk)
+            return True
+        except Exception as e:  # noqa: BLE001
+            self.log(f"    footage download failed: {e}")
+            out.unlink(missing_ok=True)
+            time.sleep(2)
+            return False
+
+    def _pixabay(self, query: str, portrait: bool, min_seconds: float, out: Path) -> Path | None:
+        try:
+            r = requests.get("https://pixabay.com/api/videos/", timeout=30, params={
+                "key": self.pixabay, "q": query[:100], "per_page": 20, "safesearch": "true", "order": "popular"})
+            if r.status_code == 429:
+                self.log("    Pixabay rate limit reached")
+                return None
+            r.raise_for_status()
+            hits = r.json().get("hits", [])
+        except Exception as e:  # noqa: BLE001
+            self.log(f"    Pixabay search failed for {query!r}: {e}")
+            return None
+        for h in sorted(hits, key=lambda h: (("pb", h["id"]) in self.used, h.get("duration", 0) < min_seconds)):
+            if ("pb", h["id"]) in self.used or h.get("duration", 0) < 4:
+                continue
+            vids = [v for v in (h.get("videos") or {}).values() if v.get("url") and v.get("width")]
+            # right orientation, at least HD on the short side; prefer 1080p over 4K to keep downloads quick
+            right = [v for v in vids if (v["height"] > v["width"]) == portrait and min(v["width"], v["height"]) >= 720]
+            if not right and portrait:  # few vertical clips exist: centre-crop a 1080p+ landscape clip instead
+                right = [v for v in vids if v["height"] >= 1080]
+            vids = right
+            if not vids:
+                continue
+            best = min(vids, key=lambda v: abs(min(v["width"], v["height"]) - 1080))
+            if self._download(best["url"], out):
+                self.used.add(("pb", h["id"]))
+                self.count += 1
+                return out
+        return None
+
+    def _pexels(self, query: str, portrait: bool, min_seconds: float, out: Path) -> Path | None:
         try:
             r = requests.get(API, headers={"Authorization": self.key}, timeout=30, params={
                 "query": query, "orientation": "portrait" if portrait else "landscape",

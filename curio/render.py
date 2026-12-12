@@ -574,7 +574,7 @@ class Film:
             f = Image.blend(f, self.dim, 0.35 * k)
             paste_scaled(f, self.cards[i], self.W / 2, self.H * (0.42 if self.portrait else 0.45),
                          pop((t - a) / 0.45) * (1 if t - a < 1 else k))
-        if self.portrait and tl.intro == 0 and t < 3.0:  # Shorts: title over the opening shot
+        if tl.intro == 0 and t < 3.0:  # cold open: title over the opening shot (no title card delay)
             paste_scaled(f, self.title_img, self.W / 2, self.H * 0.17, pop(t / 0.6) * min(1.0, (3 - t) / 0.4))
         if self.captions and not card_on:
             cur = next((k for k, c in enumerate(self.chunks) if c[0] <= t < c[1]), None)
@@ -624,10 +624,13 @@ class Film:
 def make_video(shots, images, cfg, work: Path, out: Path, *, portrait: bool, title: str, end_line: str,
                title_image: Path | None, seed: int, tag: str, log=print) -> Timeline:
     size = (1080, 1920) if portrait else (1920, 1080)
-    intro, outro = (0.0, 2.0) if portrait else (3.0, 5.0)
+    intro, outro = (0.0, 2.0) if portrait else (0.0, 5.0)  # start straight on the hook
     tl, voice = record(shots, cfg, work, intro, outro, tag, log)
     mixed = work / f"{tag}_mix.wav"
-    tl.music = audio.mix(voice, mixed, tl.duration, seed, ROOT / "assets" / "music")
+    events = [(max(0.0, tl.shots[i][0] - 0.35), "whoosh") for i, s in enumerate(shots) if s.card]
+    events.append((max(0.0, tl.duration - tl.outro - 0.1), "impact"))  # land the ending
+    sfx = audio.sfx_track(events, tl.duration, work / f"{tag}_sfx.wav")
+    tl.music = audio.mix(voice, mixed, tl.duration, seed, ROOT / "assets" / "music", sfx_wav=sfx)
     film = Film(shots, images, tl, size, cfg["fps"], title, cfg["channel_name"], end_line, title_image,
                 portrait or cfg.get("burn_captions", False), seed, cfg.get("ui", {}).get("thanks", "Thanks for watching!"))
     film.upload_height = cfg.get("upload_height", 0)
@@ -693,3 +696,57 @@ def thumbnail(image: Path, text: str, out: Path) -> None:
     ImageDraw.Draw(img).rectangle((bx + 20, 16 + banner.height - 4, bx + banner.width - 20, 16 + banner.height + 2),
                                   fill=(214, 25, 25))
     img.save(out, quality=92)
+
+
+def _fit_font(text: str, max_w: int, start: int, family: str = "sans") -> ImageFont.FreeTypeFont:
+    probe = ImageDraw.Draw(Image.new("L", (1, 1)))
+    size = start
+    while size > 40 and probe.textlength(text, font=font(size, family)) > max_w:
+        size -= 4
+    return font(size, family)
+
+
+def thumbnail_mystery(image: Path, text: str, out: Path) -> None:
+    """Mystery-channel thumbnail: dramatic image, dark left side, huge 2-line headline, glowing red arrow."""
+    from PIL import ImageEnhance
+    W, H = 1280, 720
+    img = cover(Image.open(image).convert("RGB"), (W, H))
+    img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.12)).enhance(1.15)
+    shade = Image.linear_gradient("L").rotate(-90, expand=True).resize((W, H))
+    shade = shade.point(lambda v: int(max(0, v - 40) * 0.95))  # dark on the left, clear on the right
+    img.paste(Image.new("RGB", (W, H), (6, 6, 10)), (0, 0), shade)
+
+    words = text.split()
+    if not words:
+        img.save(out, quality=93)
+        return
+    k = max(1, round(len(words) / 2))
+    lines = [" ".join(words[:k]), " ".join(words[k:])] if len(words) > 1 else [text]
+    lines = [l for l in lines if l]
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    y = H * 0.5 - len(lines) * 88
+    for n, line in enumerate(lines):
+        fnt = _fit_font(line, 700, 168)
+        d.text((44, y), line, font=fnt, fill=(255, 212, 0) if n == 0 else (255, 255, 255),
+               stroke_width=12, stroke_fill=(0, 0, 0))
+        y += fnt.size * 1.12
+    shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    shadow.putalpha(layer.getchannel("A").filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * 0.8)))
+    img.paste((0, 0, 0), (8, 10), shadow)
+
+    # glowing red arrow pointing from the headline towards the subject on the right
+    arrow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    a = ImageDraw.Draw(arrow)
+    x0, y0, x1, y1 = 760, H * 0.70, 980, H * 0.50
+    a.line((x0, y0, x1, y1), fill=(235, 20, 20, 255), width=26)
+    ang = math.atan2(y1 - y0, x1 - x0)
+    tip = (x1 + 34 * math.cos(ang), y1 + 34 * math.sin(ang))
+    left = (x1 + 30 * math.cos(ang + 2.4), y1 + 30 * math.sin(ang + 2.4))
+    right = (x1 + 30 * math.cos(ang - 2.4), y1 + 30 * math.sin(ang - 2.4))
+    a.polygon([tip, left, right], fill=(235, 20, 20, 255))
+    glow = arrow.filter(ImageFilter.GaussianBlur(12))
+    img.paste((255, 40, 40), (0, 0), glow.getchannel("A").point(lambda v: int(v * 0.9)))
+    img.paste(arrow, (0, 0), arrow)
+    img.paste(layer, (0, 0), layer)
+    img.save(out, quality=93)
