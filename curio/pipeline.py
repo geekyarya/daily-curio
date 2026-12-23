@@ -236,10 +236,10 @@ def main() -> int:
                 for k, val in ids.items():
                     if val:
                         f.write(f"- {k}: https://youtu.be/{val}\n")
-    for e in errors:
-        log(f"::error::{e}")
+    for e in errors:  # social posts are extras: warn, but never fail the run (the history above must be saved,
+        log(f"::warning::{e}")  # or the backup run would upload the same YouTube video again)
     log("Done")
-    return 1 if errors else 0
+    return 0
 
 
 if __name__ == "__main__":
