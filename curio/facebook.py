@@ -59,8 +59,14 @@ def post_reel(video_path: str, description: str, cfg: dict) -> str:
         "description": description[:2200], "access_token": ptoken}, timeout=60))
 
     for _ in range(40):  # wait until Facebook has processed and published it
-        st = _check(requests.get(f"{GRAPH}/{ver}/{vid}", params={"fields": "status",
-                                                                  "access_token": ptoken}, timeout=30))
+        try:
+            st = _check(requests.get(f"{GRAPH}/{ver}/{vid}", params={"fields": "status",
+                                                                      "access_token": ptoken}, timeout=30))
+        except RuntimeError as e:  # right after upload the video can briefly "not exist" yet
+            if "does not exist" not in str(e):
+                raise
+            time.sleep(10)
+            continue
         status = st.get("status", {})
         if status.get("video_status") == "ready" or status.get("publishing_phase", {}).get("status") == "complete":
             break
