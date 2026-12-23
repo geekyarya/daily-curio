@@ -71,7 +71,7 @@
     "thumbnail_style": "photorealistic cinematic dramatic scene, mysterious atmosphere, glowing light in darkness, high contrast, teal and orange color grade, ultra detailed, one clear subject, leave the top fifth clear, no text, no letters, no watermark"
   },
   "narrator_voice": {
-    "voice": "en-US-AndrewMultilingualNeural",
+    "voice": "hi-IN-MadhurNeural",
     "rate": "+50%",
     "pitch": "+0Hz"
   },
