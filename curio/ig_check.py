@@ -28,6 +28,14 @@ def main() -> int:
     print(f"Instagram login OK -> @{info.get('username')} (id {ig}), "
           f"{info.get('followers_count', '?')} followers, {info.get('media_count', '?')} posts")
     if _base(token) == GRAPH:
+        me = requests.get(f"{GRAPH}/{ver}/me", params={"fields": "id,name", "access_token": token}, timeout=30).json()
+        print(f"Token belongs to: {me.get('name')} ({'Page' if me.get('name') == 'Daily Curio' else 'person or other Page'})")
+        try:
+            from .facebook import _page
+            _, _, page_name = _page(ver, token)
+            print(f"Facebook Reels would go to Page: {page_name}")
+        except Exception as e:  # noqa: BLE001
+            print(f"Facebook Page check failed: {e}")
         d = requests.get(f"{GRAPH}/{ver}/debug_token", params={"input_token": token, "access_token": token},
                          timeout=30).json().get("data", {})
         exp = d.get("expires_at") or 0

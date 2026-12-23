@@ -23,12 +23,18 @@ def _page(ver: str, token: str) -> tuple[str, str, str]:
     """(page_id, page_token, name): works with a Page token or a user token that manages the Page."""
     me = requests.get(f"{GRAPH}/{ver}/me", params={"fields": "id,name,instagram_business_account",
                                                     "access_token": token}, timeout=30).json()
-    if isinstance(me, dict) and "instagram_business_account" in me:  # it's already a Page token
+    want = os.environ.get("IG_USER_ID", "").strip()
+    if isinstance(me, dict) and "instagram_business_account" in me and (
+            not want or (me.get("instagram_business_account") or {}).get("id") == want):  # already a Page token
         return me["id"], token, me.get("name", "")
     pages = _check(requests.get(f"{GRAPH}/{ver}/me/accounts", params={
         "fields": "id,name,access_token,instagram_business_account", "access_token": token}, timeout=30))
     data = pages.get("data", [])
-    pick = next((p for p in data if p.get("instagram_business_account")), data[0] if data else None)
+    want = os.environ.get("IG_USER_ID", "").strip()  # never post to another Page (e.g. the music channel's)
+    pick = next((p for p in data if want and (p.get("instagram_business_account") or {}).get("id") == want), None)
+    if want and not pick:
+        raise RuntimeError(f"No Facebook Page linked to Instagram account {want} for this token")
+    pick = pick or next((p for p in data if p.get("instagram_business_account")), data[0] if data else None)
     if not pick:
         raise RuntimeError("No Facebook Page found for this token")
     return pick["id"], pick["access_token"], pick.get("name", "")
