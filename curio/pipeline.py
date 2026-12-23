@@ -225,7 +225,9 @@ def main() -> int:
             except Exception as e:  # noqa: BLE001
                 errors.append(f"Facebook: {e}")
 
-    if not args.demo:
+    if args.demo or os.environ.get("PREVIEW") == "1":
+        log("5/5 Preview: not recorded in history (today's scheduled video still goes out)")
+    else:
         log("5/5 Saving history")
         history.append({"date": dt.datetime.now(dt.timezone.utc).date().isoformat(), "format": fmt, "category": category,
                         "title": v.title, "video_id": ids["video"], "short_id": ids["short"], "instagram": ig_link})
