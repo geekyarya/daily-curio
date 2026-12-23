@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 Camera = Literal["zoom_in", "zoom_out", "pan_left", "pan_right", "pan_up", "pan_down", "still"]
 Effect = Literal["none", "dust", "embers", "snow", "rain", "fireflies", "sparkles", "leaves", "bubbles"]
+Delivery = Literal["normal", "suspense", "reveal", "energetic", "calm"]
 
 
 class Shot(BaseModel):
@@ -16,6 +17,7 @@ class Shot(BaseModel):
     visual: str
     camera: Camera
     effect: Effect
+    delivery: Delivery = "normal"   # how the narrator reads this shot (pace / tone)
     narration: str
 
 
@@ -159,7 +161,13 @@ Field guide:
 - camera: slow camera move; vary it. effect: subtle animated overlay that suits the shot ("none" is common;
   "dust" for old places, "embers" for fire/heat, "snow"/"rain" for weather, "bubbles" for water, "sparkles" for
   magical/space moments, "fireflies" for night).
-- narration (Hindi): what the narrator says during the shot.
+- narration (Hindi): what the narrator says, WRITTEN FOR THE EAR like a gripping storyteller: mix short punchy
+  sentences with longer flowing ones, talk to the viewer ("सोचिए...", "आप क्या करते?"), and put "..." where a
+  dramatic pause belongs (before a twist, after a chilling detail). Use "..." at most 2 times per shot.
+- delivery: how this shot should be read. "suspense" for build-ups and eerie details (slower, deeper),
+  "reveal" for the answer/twist (slow and weighty), "energetic" for hooks, surprising numbers and fast-moving
+  moments, "normal" for explaining, "calm" for the outro or reflective moments. Vary it through the video;
+  most shots are "normal" or "suspense", with a "reveal" at each payoff.
 - title (Hinglish): curiosity-driven and accurate, under 70 characters, e.g. "दुनिया के 10 अनसुलझे रहस्य जिनका जवाब
   आज तक नहीं मिला" or "Bermuda Triangle का असली सच क्या है?".
 - thumbnail_text: 3-4 punchy Hinglish words for a two-colour headline, e.g. "समुद्र का Dark Secret!" or

@@ -127,5 +127,31 @@
   },
   "ai_label": true,
   "upload_height": 1440,
-  "thumbnail_layout": "mystery"
+  "thumbnail_layout": "mystery",
+  "delivery_styles": {
+    "_help": "Per-shot narration styles chosen by the script writer. rate/pitch override narrator_voice; pauses in seconds.",
+    "normal": {
+      "rate": "+40%",
+      "pitch": "+0Hz"
+    },
+    "energetic": {
+      "rate": "+52%",
+      "pitch": "+3Hz"
+    },
+    "suspense": {
+      "rate": "+22%",
+      "pitch": "-4Hz",
+      "pause_after": 0.35
+    },
+    "reveal": {
+      "rate": "+15%",
+      "pitch": "-5Hz",
+      "pause_before": 0.6,
+      "pause_after": 0.5
+    },
+    "calm": {
+      "rate": "+25%",
+      "pitch": "-2Hz"
+    }
+  }
 }

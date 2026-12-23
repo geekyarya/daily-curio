@@ -51,7 +51,27 @@ async def _edge_stream(text: str, voice: dict, out: Path) -> list[tuple[float, f
     return sents
 
 
-def tts_passage(text: str, voice: dict, workdir: Path, key, log=print) -> tuple[np.ndarray, list[tuple[float, float, str]]]:
+def tts_passage(text: str, voice: dict, workdir: Path, key, log=print, beat: float = 0.45) -> tuple[np.ndarray, list[tuple[float, float, str]]]:
+    """Read a passage like a storyteller: one natural take per stretch of text, with a real pause at every
+    "..." beat. Returns the audio and (start, end, sentence) timings for captions."""
+    import re
+    parts = [p.strip() for p in re.split(r"\s*(?:\.\.\.|…)\s*", text) if p.strip()]
+    if len(parts) <= 1:
+        return _tts_take(text, voice, workdir, key, log)
+    clips, sents, t = [], [], 0.0
+    for i, p in enumerate(parts):
+        last = i == len(parts) - 1
+        audio, ss = _tts_take(p if last or p[-1] in ".!?\u0964," else p + ",", voice, workdir, f"{key}b{i}", log)
+        sents += [(t + a, t + b, txt) for a, b, txt in ss]
+        clips.append(audio)
+        t += len(audio) / SR
+        if not last:
+            clips.append(np.zeros(int(SR * beat), np.float32))
+            t += beat
+    return np.concatenate(clips), sents
+
+
+def _tts_take(text: str, voice: dict, workdir: Path, key, log=print) -> tuple[np.ndarray, list[tuple[float, float, str]]]:
     """Read a whole passage in one take (natural intonation across sentences).
 
     Returns the audio and (start, end, sentence) timings for captions. Falls back to sentence-by-sentence.

@@ -256,14 +256,16 @@ def record(shots: list[Shot], cfg: dict, work: Path, intro: float, outro: float,
     idx = 0
     for shot in shots:
         s0 = n / sr
-        silence(PAD_IN)
-        clip, sents = audio.tts_passage(shot.narration, voice_cfg, work, f"{tag}{idx:03d}", log)
+        style = cfg.get("delivery_styles", {}).get(getattr(shot, "delivery", "normal"), {})
+        v = dict(voice_cfg, **{k: style[k] for k in ("rate", "pitch") if k in style})
+        silence(PAD_IN + style.get("pause_before", 0.0))
+        clip, sents = audio.tts_passage(shot.narration, v, work, f"{tag}{idx:03d}", log)
         idx += 1
         t0 = n / sr
         add(clip)
         for a, b, text in sents:  # caption timings straight from the voice engine
             tl.segs.append(Seg(t0 + a, t0 + min(b, len(clip) / sr), "narrator", text))
-        silence(PAD_OUT)
+        silence(PAD_OUT + style.get("pause_after", 0.0))
         if n / sr - s0 < MIN_SHOT:
             silence(MIN_SHOT - (n / sr - s0))
         tl.shots.append((s0, n / sr))
