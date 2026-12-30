@@ -1,0 +1,39 @@
+name: Realistic voice test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/parler-test"]
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q "torch==2.11.0" "torchaudio==2.11.0" --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "git+https://github.com/huggingface/parler-tts.git" soundfile
+          pip install -q --force-reinstall --no-deps "torch==2.11.0" "torchaudio==2.11.0" --index-url https://download.pytorch.org/whl/cpu
+      - name: Generate samples
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python -m curio.parler_test samples
+      - name: Publish samples to the voice-samples branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --orphan voice-samples
+          git rm -rq --cached . >/dev/null 2>&1 || true
+          git add -f samples/*.mp3
+          git commit -qm "Voice samples"
+          git push -qf origin voice-samples
