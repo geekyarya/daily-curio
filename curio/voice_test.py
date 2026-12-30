@@ -34,10 +34,11 @@ def main() -> int:
     models = sorted({(m.name or "").removeprefix("models/") for m in allm
                      if any(k in (m.name or "") for k in ("tts", "speech", "audio"))},
                     key=lambda n: ("preview" not in n, n), reverse=True)
-    if os.environ.get("TTS_MODEL"):
-        models = [os.environ["TTS_MODEL"]] + models
+    req = Path(".github/voice-test").read_text() if Path(".github/voice-test").exists() else ""
+    want = [l.split("=", 1)[1].strip() for l in req.splitlines() if l.startswith("model=")]
+    models = want + models
     print("TTS models:", models)
-    model = next((m for m in models if "tts" in m and "pro" not in m), models[0] if models else "")
+    model = models[0] if models else ""
     if not model:
         print("No text-to-speech model available to this key"); return 1
     print("using", model)
