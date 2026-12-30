@@ -1,0 +1,26 @@
+name: Voice test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/voice-test"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q google-genai
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m curio.voice_test voices
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voices
+          path: voices/
+          retention-days: 3
