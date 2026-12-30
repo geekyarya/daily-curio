@@ -115,6 +115,8 @@ def main() -> int:
     from .script import Video, write_video
 
     cfg = json.loads((ROOT / "config.json").read_text())
+    if not cfg.get("make_short", True):
+        args.skip_short = True
     hist_path = ROOT / "data" / "videos.json"
     history = json.loads(hist_path.read_text()) if hist_path.exists() else []
     out = Path(args.out)
@@ -167,8 +169,8 @@ def main() -> int:
     tl = make_video(v.shots, imgs, cfg, work, video_mp4, portrait=False, title=v.title, end_line=end_line,
                     title_image=thumb_src, seed=seed, tag="video", log=log)
     write_srt(tl, out / "video.srt")
-    from .render import thumbnail_mystery
-    (thumbnail_mystery if cfg.get("thumbnail_layout") == "mystery" else thumbnail)(
+    from .render import thumbnail_documentary, thumbnail_mystery
+    {"mystery": thumbnail_mystery, "documentary": thumbnail_documentary}.get(cfg.get("thumbnail_layout"), thumbnail)(
         thumb_src, v.thumbnail_text or v.title, out / "thumbnail.jpg")
     if not args.skip_short:
         stl = make_video(v.short.shots, short_imgs, cfg, work, short_mp4, portrait=True, title=v.short.title,
@@ -197,8 +199,13 @@ def main() -> int:
         from . import upload
         yt = upload.client()
         times = cfg.get("publish_times_utc", {})
+        slots = times.get("video")
+        if isinstance(slots, list):  # several videos a day: the Nth video today takes the Nth go-live time
+            today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+            n = sum(1 for h in history if h.get("date") == today and h.get("video_id"))
+            slots = slots[min(n, len(slots) - 1)]
         ids["video"] = upload.upload(yt, video_mp4, v.title, desc, tags, cfg, thumb=out / "thumbnail.jpg",
-                                     srt=out / "video.srt", publish_at=times.get("video"), log=log)
+                                     srt=out / "video.srt", publish_at=slots, log=log)
         if not args.skip_short:
             title = v.short.title if "#shorts" in v.short.title.lower() else f"{v.short.title} #shorts"
             ids["short"] = upload.upload(yt, short_mp4, title, short_desc, tags, cfg,

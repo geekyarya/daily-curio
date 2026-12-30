@@ -1,14 +1,12 @@
-# Daily Curio: an automated Hindi mysteries & unknown-facts YouTube channel (free services only)
+# Daily Curio: automated Hindi long-form mystery documentaries (free services only)
 
-Every day a GitHub Actions workflow writes, fact-checks, finds footage for, narrates **in Hindi**, edits and uploads:
-
-- **one long video**, rotating between a **Top 10** countdown, **one mystery explained** as a documentary story,
-  and a **Top 5** countdown, and
-- **one vertical Short** built around the most gripping moment of that video.
-
-Topics: unsolved mysteries, mysterious places in India, ancient engineering puzzles, lost cities, the deep sea,
-disappearances, eerie natural phenomena, strange discoveries, space signals, haunted-place legends vs science,
-forbidden places, odd true stories from Indian history and more. The fact-checker keeps legends labelled as legends.
+Twice a day a GitHub Actions workflow writes, fact-checks, finds footage for, narrates **in Hindi** (Madhur, storyteller
+pacing), edits and uploads one **long-form deep dive** (about 12 minutes, one topic) in the style of top Indian
+science-and-mystery channels: Indian legends and sites investigated through science (Dwarka, Ram Setu, Kumari Kandam,
+sealed temple vaults...) and world mega-mysteries (the deepest hole on Earth, lost cities, strange signals...).
+English titles in the proven "Scientists Found... / Why ... Stopped..." style, a cold-open hook, 6-8 chapters
+(shown as YouTube chapters), and thumbnails with a glowing scene and a white + neon-green headline.
+Shorts and Instagram/Facebook Reels are switched off (`make_short`, `instagram.enabled`, `facebook.enabled`).
 
 **Visuals are documentary-style, not cartoons:** real stock video from **Pexels** for most scenes (free API key,
 free to use, no attribution needed), and **photorealistic cinematic images** from FLUX.2 where no footage fits,

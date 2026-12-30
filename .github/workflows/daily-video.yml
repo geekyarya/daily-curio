@@ -2,8 +2,12 @@ name: Daily video + Short
 
 on:
   schedule:
-    - cron: "23 13 * * *"   # every day at 13:23 UTC (18:53 IST); keep runs ~24 h apart for Cloudflare's free allowance
-    - cron: "23 16 * * *"   # backup: only runs if nothing was posted yet today (delayed/failed main run)
+    # Several start times a day: each run makes one video if fewer than `videos_per_day` went out today
+    # (GitHub often starts scheduled runs hours late, so the extra times also act as backups).
+    - cron: "23 0 * * *"
+    - cron: "23 6 * * *"
+    - cron: "23 12 * * *"
+    - cron: "23 18 * * *"
   push:                     # changing this file starts a run (preview unless it contains "publish=yes")
     branches: [main]
     paths: [".github/preview-request"]
@@ -37,7 +41,7 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 300
     environment: youtube   # optional: add yourself as a required reviewer for a human approval gate
     steps:
       - uses: actions/checkout@v4
@@ -75,9 +79,10 @@ jobs:
           VIDEO_FORMAT: ${{ inputs.format || 'auto' }}
           VIDEO_TOPIC: ${{ inputs.topic }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && \
-             jq -e --arg d "$(date -u +%F)" 'any(.[]; .date == $d and .video_id != null)' data/videos.json >/dev/null; then
-            echo "A video was already posted today ($(date -u +%F)); nothing to do."
+          PER_DAY=$(jq -r '.videos_per_day // 1' config.json)
+          DONE=$(jq --arg d "$(date -u +%F)" '[.[] | select(.date == $d and .video_id != null)] | length' data/videos.json)
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ] && [ "$DONE" -ge "$PER_DAY" ]; then
+            echo "Already posted $DONE of $PER_DAY videos today ($(date -u +%F)); nothing to do."
             exit 0
           fi
           ARGS=""

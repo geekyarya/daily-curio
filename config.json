@@ -7,9 +7,7 @@
   "burn_captions": true,
   "ai_disclosure": false,
   "formats": [
-    "top10",
-    "mystery",
-    "top5"
+    "deepdive"
   ],
   "format_specs": {
     "top10": {
@@ -29,26 +27,30 @@
       "items": 5,
       "words": 550,
       "shots": "16-22"
+    },
+    "deepdive": {
+      "label": "long-form documentary deep dive on ONE topic",
+      "items": 0,
+      "words": 2300,
+      "shots": "64-80"
     }
   },
   "short_seconds": 45,
   "categories": [
-    "unsolved mysteries of the world",
-    "mysterious places in India",
-    "ancient engineering mysteries",
-    "lost civilizations and cities",
-    "mysteries of the ocean and deep sea",
-    "strange disappearances (ships, planes, expeditions)",
-    "eerie natural phenomena with surprising explanations",
-    "mysterious archaeological discoveries",
-    "space mysteries and strange signals",
-    "haunted-place legends and what science says",
-    "mysteries of the human brain and body",
-    "forbidden and restricted places on Earth",
-    "strange true stories from Indian history",
-    "mysterious animals and creatures (cryptids vs reality)",
-    "objects that shouldn't exist",
-    "real-life coincidences and unexplained events"
+    "Indian legends investigated by science (Dwarka, Ram Setu, Kumari Kandam, Patal Lok...)",
+    "sealed vaults, temples and forbidden places in India",
+    "ancient Indian engineering and lost knowledge",
+    "creatures from Indian mythology vs real fossils and biology",
+    "sacred mountains, rivers and places science can't fully explain",
+    "lost cities and drowned civilizations",
+    "the deepest, coldest and most extreme places on Earth",
+    "ancient wonders and how they were really built",
+    "strange signals, anomalies and discoveries scientists can't explain",
+    "Earth and climate mysteries affecting India",
+    "secret projects and things governments stopped or sealed",
+    "space and planetary mysteries",
+    "unsolved disappearances and ghost ships",
+    "famous curses and legends vs evidence"
   ],
   "text_models": [
     "gemini-3.8-flash"
@@ -68,7 +70,7 @@
       1344
     ],
     "style": "cinematic photorealistic film still, moody dramatic lighting, volumetric fog and light rays, 35mm lens, shallow depth of field, documentary realism, rich shadows, highly detailed, no text, no letters, no captions, no watermark, no logos",
-    "thumbnail_style": "photorealistic cinematic dramatic scene, mysterious atmosphere, glowing light in darkness, high contrast, teal and orange color grade, ultra detailed, one clear subject, leave the top fifth clear, no text, no letters, no watermark"
+    "thumbnail_style": "photorealistic cinematic dramatic scene, glowing golden light rays from the center, mysterious ancient atmosphere, fog, high contrast, ultra detailed, epic scale, one clear subject in the middle, leave the bottom third darker and simpler for a headline, no text, no letters, no watermark"
   },
   "narrator_voice": {
     "voice": "hi-IN-MadhurNeural",
@@ -93,7 +95,7 @@
     "playlist_id": ""
   },
   "instagram": {
-    "enabled": true,
+    "enabled": false,
     "graph_version": "v23.0",
     "hashtags": [
       "#mystery",
@@ -112,7 +114,7 @@
     ]
   },
   "facebook": {
-    "enabled": true
+    "enabled": false
   },
   "ui": {
     "thanks": "देखने के लिए शुक्रिया!",
@@ -121,13 +123,15 @@
     "full_video": "पूरा वीडियो देखें: \"{title}\" हमारे चैनल पर।"
   },
   "publish_times_utc": {
-    "short": "07:00",
-    "video": "13:00",
-    "_help": "Uploads are scheduled to go live at the next of these times (UTC). 07:00 UTC = 12:30 IST, 13:00 UTC = 18:30 IST."
+    "video": [
+      "07:30",
+      "14:30"
+    ],
+    "_help": "Each day's 1st video goes live at the first time, the 2nd at the second (UTC). 07:30 UTC = 13:00 IST, 14:30 UTC = 20:00 IST."
   },
   "ai_label": true,
   "upload_height": 1440,
-  "thumbnail_layout": "mystery",
+  "thumbnail_layout": "documentary",
   "delivery_styles": {
     "_help": "Per-shot narration styles chosen by the script writer. rate/pitch override narrator_voice; pauses in seconds.",
     "normal": {
@@ -153,5 +157,7 @@
       "rate": "+25%",
       "pitch": "-2Hz"
     }
-  }
+  },
+  "make_short": false,
+  "videos_per_day": 2
 }

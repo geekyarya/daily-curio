@@ -89,12 +89,13 @@ def validate(v: Video, fmt: str, cfg: dict) -> list[str]:
     long = [i + 1 for i, s in enumerate(v.shots) if len(s.narration.split()) > 75]
     if long:
         p.append(f"Shots {long} have more than 75 words of narration; split them into more shots.")
-    sw = words(v.short.shots)
-    max_w = int(cfg["short_seconds"] * 2.5)
-    if not 50 <= sw <= max_w:
-        p.append(f"The Short must have 50-{max_w} narration words; it has {sw}.")
-    if not 3 <= len(v.short.shots) <= 8:
-        p.append("The Short needs 3-5 shots.")
+    if cfg.get("make_short", True):
+        sw = words(v.short.shots)
+        max_w = int(cfg["short_seconds"] * 2.5)
+        if not 50 <= sw <= max_w:
+            p.append(f"The Short must have 50-{max_w} narration words; it has {sw}.")
+        if not 3 <= len(v.short.shots) <= 8:
+            p.append("The Short needs 3-5 shots.")
     if len(v.title) > 90 or len(v.short.title) > 80:
         p.append("Titles are too long.")
     return p
@@ -133,6 +134,13 @@ they think the answer is in the comments, and invite them to subscribe for a new
                  f"(card \"\"), then each item: its first shot has a card like \"#7 · समुद्र का सबसे गहरा राज़\" "
                  f"(number, a middle dot, a short punchy heading), followed by 1-2 more shots with card \"\". "
                  f"End with 1-2 outro shots (card \"\").")
+    elif fmt == "deepdive":
+        shape = (f"a {spec['label']}, like a top Indian science-and-mystery documentary YouTuber. Structure: "
+                 f"(1) a 30-45 second cold-open hook (2-4 shots, card \"\") that states the most shocking claim and "
+                 f"promises the answer; (2) 6-8 chapters, each opening with a card like \"Part 2 · The Sealed Door\" "
+                 f"(short English chapter titles), moving through background, the legend or claim, the investigation, "
+                 f"the evidence and what scientists actually found; (3) the big reveal and what it means today; "
+                 f"(4) a 1-2 shot outro with a question for the comments. Keep tension rising chapter by chapter.")
     else:
         shape = (f"a {spec['label']} in 4-6 chapters: 1-2 hook shots (card \"\"), then the first shot of each "
                  f"chapter has a card like \"Part 2 · वो रात जब सब बदल गया\", ending with the reveal and 1-2 outro "
@@ -168,12 +176,14 @@ Field guide:
   "reveal" for the answer/twist (slow and weighty), "energetic" for hooks, surprising numbers and fast-moving
   moments, "normal" for explaining, "calm" for the outro or reflective moments. Vary it through the video;
   most shots are "normal" or "suspense", with a "reveal" at each payoff.
-- title (Hinglish): curiosity-driven and accurate, under 70 characters, e.g. "दुनिया के 10 अनसुलझे रहस्य जिनका जवाब
-  आज तक नहीं मिला" or "Bermuda Triangle का असली सच क्या है?".
-- thumbnail_text: 3-4 punchy Hinglish words for a two-colour headline, e.g. "समुद्र का Dark Secret!" or
-  "आज तक अनसुलझा!". thumbnail_visual (English): one dramatic, photorealistic mysterious scene (an eerie place or
+- title: ENGLISH, curiosity-driven but accurate, under 80 characters, in the proven style of top Indian mystery
+  channels: "Scientists Found ...", "Why Scientists Stopped ...", "Why India's ... Stopped ...", "The Terrifying
+  Reason ...", "What They Found Inside ...", optionally followed by " | <Topic> Explained" (e.g. "Why Scientists
+  Were Forced to Seal Earth's Deepest Hole | Kola Superdeep Borehole"). Never claim something false in the title.
+- thumbnail_text: ENGLISH, two short parts separated by " | ": a 2-3 word set-up and a 1-3 word punch, e.g.
+  "THEY OPENED | VAULT B", "SCIENTISTS FOUND | PATAL LOK", "NO ONE RETURNED | FROM HERE". thumbnail_visual (English): one dramatic, photorealistic mysterious scene (an eerie place or
   object, glowing light in darkness, a silhouette), high contrast and instantly readable at a small size.
-- description (Hindi): 2-4 sentences, then a blank line and 3 relevant hashtags.
+- description (Hinglish): 3-5 sentences summarising the story and its key question, then a blank line and 3 hashtags.
 - tags: 12-18 search tags mixing Hindi and English (e.g. "रहस्य", "mystery in hindi", "unsolved mysteries")."""
 
     feedback, problems, v = "", [], None

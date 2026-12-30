@@ -21,7 +21,8 @@ from .script import Shot
 
 ROOT = Path(__file__).resolve().parent.parent
 FONTS = {"sans": (ROOT / "assets" / "fonts" / "Mukta-ExtraBold.ttf", ""),  # Hindi (Devanagari) + Latin
-         "serif": (ROOT / "assets" / "fonts" / "Cinzel.ttf", "Black")}
+         "serif": (ROOT / "assets" / "fonts" / "Cinzel.ttf", "Black"),
+         "heavy": (ROOT / "assets" / "fonts" / "Montserrat.ttf", "Black")}
 FALLBACK_FONTS = ["/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"]
 
 XFADE = 0.7
@@ -750,5 +751,39 @@ def thumbnail_mystery(image: Path, text: str, out: Path) -> None:
     glow = arrow.filter(ImageFilter.GaussianBlur(12))
     img.paste((255, 40, 40), (0, 0), glow.getchannel("A").point(lambda v: int(v * 0.9)))
     img.paste(arrow, (0, 0), arrow)
+    img.paste(layer, (0, 0), layer)
+    img.save(out, quality=93)
+
+
+def thumbnail_documentary(image: Path, text: str, out: Path) -> None:
+    """Documentary-channel thumbnail: glowing cinematic scene, headline at the bottom in two lines,
+    a white set-up line over a huge neon-green punch line (text given as "SET-UP | PUNCH")."""
+    from PIL import ImageEnhance
+    W, H = 1280, 720
+    img = cover(Image.open(image).convert("RGB"), (W, H))
+    img = ImageEnhance.Contrast(ImageEnhance.Color(img).enhance(1.15)).enhance(1.12)
+    grad = Image.linear_gradient("L").resize((W, H)).point(lambda v: int(max(0, v - 110) / 145 * 235))
+    img.paste(Image.new("RGB", (W, H), (0, 0, 0)), (0, 0), grad)  # darken the bottom for the headline
+
+    if "|" in text:
+        top, punch = [t.strip() for t in text.split("|", 1)]
+    else:
+        words = text.split()
+        top, punch = " ".join(words[:-1]), (words[-1] if words else "")
+    top, punch = top.upper(), punch.upper()
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    f2 = _fit_font(punch, 1180, 190, "heavy")
+    f1 = _fit_font(top, 1100, min(96, int(f2.size * 0.62)), "heavy")
+    y2 = H - 40 - f2.size * 1.02
+    y1 = y2 - f1.size * 1.02
+    for txt, fnt, y, fill, sw in ((top, f1, y1, (255, 255, 255), 7), (punch, f2, y2, (57, 255, 20), 10)):
+        if not txt:
+            continue
+        w = d.textlength(txt, font=fnt)
+        d.text(((W - w) / 2, y), txt, font=fnt, fill=fill, stroke_width=sw, stroke_fill=(0, 0, 0))
+    glow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    glow.putalpha(layer.getchannel("A").filter(ImageFilter.GaussianBlur(16)).point(lambda v: int(v * 0.85)))
+    img.paste((0, 0, 0), (0, 6), glow)
     img.paste(layer, (0, 0), layer)
     img.save(out, quality=93)
