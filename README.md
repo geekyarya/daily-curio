@@ -1,7 +1,7 @@
 # Daily Curio: automated Hindi long-form mystery documentaries (free services only)
 
-Twice a day a GitHub Actions workflow writes, fact-checks, finds footage for, narrates **in Hindi** (Madhur, storyteller
-pacing), edits and uploads one **long-form deep dive** (about 12 minutes, one topic) in the style of top Indian
+Twice a day a GitHub Actions workflow writes, fact-checks, finds footage for, narrates **in Hindi** (Aman, a realistic
+AI voice whose mood, pitch and pace change line by line), edits and uploads one **long-form deep dive** (about 12 minutes, one topic) in the style of top Indian
 science-and-mystery channels: Indian legends and sites investigated through science (Dwarka, Ram Setu, Kumari Kandam,
 sealed temple vaults...) and world mega-mysteries (the deepest hole on Earth, lost cities, strange signals...).
 English titles in the proven "Scientists Found... / Why ... Stopped..." style, a cold-open hook, 6-8 chapters
@@ -17,7 +17,8 @@ YouTube's "altered or synthetic content" label (`"ai_label": true` in `config.js
 |---|---|---|
 | Script and a separate fact-check review | Google **Gemini API** free tier | plenty: a few requests per run |
 | Illustrations (painted documentary style) | **Cloudflare Workers AI**, FLUX.2 [klein] | 10,000 neurons/day ≈ 60 images; a run uses 30–47 |
-| Narration: `hi-IN-MadhurNeural`, a native Hindi male voice with an Indian accent, at 1.5x | Microsoft Edge neural voices (`edge-tts`) | free, no key |
+| Narration: speaker Aman, with a mood, pitch and pace for every line (fast hooks, slow whispered build-ups, weighty reveals) | Indic Parler-TTS (ai4bharat, Apache-2.0), run on the GitHub runner's CPU | free; needs a free Hugging Face token (`HF_TOKEN`) |
+| Backup narration if the realistic voice fails: `hi-IN-MadhurNeural` | Microsoft Edge neural voices (`edge-tts`) | free, no key |
 | Stock footage | **Pixabay** video API (`PIXABAY_API_KEY` secret; free key at pixabay.com/api/docs once logged in). Pexels (`PEXELS_API_KEY`) also works if you have a key | Pixabay: 100 requests/minute |
 | Music | 8 suspense/ambient Kevin MacLeod tracks (incompetech.com, CC BY 4.0) in `assets/music/`, credited automatically in each description | free |
 | Animation and encoding | Python + ffmpeg on GitHub Actions | free for public repos |
@@ -70,7 +71,8 @@ A **second Gemini pass works as a fact-checker** and rejects the script if any c
 | `channel_name`, `tagline` | Shown in videos, descriptions and channel art |
 | `formats`, `format_specs` | Which formats rotate, and their length and shot counts |
 | `categories` | The topic pool |
-| `narrator_voice` | Any edge-tts voice, e.g. `en-US-AndrewNeural`, `en-GB-RyanNeural` |
+| `narrator` | `engine: parler` uses the realistic voice; `speaker` picks it (e.g. `Aman`, `Rohit`). Remove it to use only edge-tts |
+| `narrator_voice` | The backup edge-tts voice, e.g. `hi-IN-MadhurNeural` |
 | `image.style` | The art style prompt used for every image |
 | `burn_captions` | Burn captions into the long video too |
 
