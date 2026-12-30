@@ -140,7 +140,11 @@ def main() -> int:
         v = Video.model_validate_json((ROOT / "curio" / "demo_video.json").read_text())
     else:
         from .llm import Gemini
-        v = write_video(cfg, history, fmt, category, args.topic, Gemini(cfg["text_models"], log), log)
+        gem = Gemini(cfg["text_models"], log)
+        v = write_video(cfg, history, fmt, category, args.topic, gem, log)
+        if cfg.get("narrator", {}).get("engine") == "parler":
+            from .script import speech_lines
+            cfg["_speech"] = {"video": speech_lines(gem, [s.narration for s in v.shots], log)}
     (out / "video.json").write_text(v.model_dump_json(indent=2))
     seed = zlib.crc32(v.title.encode())
 

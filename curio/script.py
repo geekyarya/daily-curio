@@ -240,3 +240,33 @@ def review_video(llm, v: Video, cfg: dict) -> Review:
               "number you cannot stand behind, or anything breaking the standards. List each problem with the exact "
               "sentence and the correction. If approved, issues must be empty.")
     return llm.json(system, prompt, Review, temperature=0.1)
+
+
+class _Speech(BaseModel):
+    lines: list[str]
+
+
+def speech_lines(gem, narrations: list[str], log=print) -> list[str]:
+    """What the Hindi voice model should actually read: all Devanagari (English words written the way Indians
+    say them), numbers as words, same sentences and "..." pauses. Captions keep the original text."""
+    from .hindi_speech import spoken
+    system = ("You prepare narration for a Hindi text-to-speech engine that can only read Devanagari. For each "
+              "numbered line, return the same words, rewritten so that: every English or Latin-script word is "
+              "written in Devanagari the way an Indian narrator pronounces it (Scientists -> साइंटिस्ट्स, "
+              "New York -> न्यूयॉर्क, DNA -> डी एन ए); every number, year, date, unit and symbol is written out as "
+              "spoken Hindi words (1872 -> अठारह सौ बहत्तर, 3.5 km -> साढ़े तीन किलोमीटर, 40% -> चालीस प्रतिशत); "
+              "the sentence order, sentence-ending punctuation (। ? !) and every '...' pause are kept exactly. "
+              "Do not add, drop or reorder anything.")
+    out: list[str] = []
+    for i in range(0, len(narrations), 40):  # chunks keep each answer short and reliable
+        batch = narrations[i:i + 40]
+        prompt = "\n".join(f"{n + 1}. {t}" for n, t in enumerate(batch)) + f"\n\nReturn exactly {len(batch)} lines."
+        lines = None
+        try:
+            r = gem.json(system, prompt, _Speech, temperature=0.2)
+            if len(r.lines) == len(batch):
+                lines = [re.sub(r"^\s*\d+\.\s*", "", x) for x in r.lines]
+        except Exception as e:  # noqa: BLE001
+            log(f"  speech text: Gemini failed ({e}); using digits-to-words only")
+        out += [spoken(x) for x in (lines or batch)]
+    return out

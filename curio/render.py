@@ -237,6 +237,54 @@ def sentences(text: str) -> list[str]:
     return [p for p in parts if p.strip()]
 
 
+_NARRATOR = None
+
+
+def _pieces(text: str) -> list[tuple[str, float]]:
+    """Split narration into sentence-sized lines, with the pause that follows each ("..." = dramatic beat)."""
+    out = []
+    beats = [b.strip() for b in re.split(r"\s*(?:\.\.\.|…)\s*", text.strip()) if b.strip()]
+    for bi, b in enumerate(beats):
+        ss = sentences(b)
+        for si, x in enumerate(ss):
+            last_of_beat = si == len(ss) - 1
+            out.append((x, 0.5 if last_of_beat and bi < len(beats) - 1 else (0.22 if not last_of_beat else 0.0)))
+    return out
+
+
+def _parler_clips(shots, cfg, tag, log):
+    """Voice the whole video with the realistic narrator in one go (batched). None -> fall back to edge-tts."""
+    global _NARRATOR
+    try:
+        from .parler import Narrator
+        speak = cfg.get("_speech", {}).get(tag) or [s.narration for s in shots]
+        plan = []  # per shot: list of (caption text, spoken text, pause after)
+        for shot, sp in zip(shots, speak):
+            a, b = _pieces(shot.narration), _pieces(sp)
+            if len(a) == len(b):
+                plan.append([(x[0], y[0], x[1]) for x, y in zip(a, b)])
+            else:  # sentence counts differ: speak it as one line, caption it whole
+                plan.append([(shot.narration, sp.replace("...", ","), 0.0)])
+        if _NARRATOR is None:
+            n = cfg["narrator"]
+            _NARRATOR = Narrator(n.get("speaker", "Aman"), n.get("batch", 6), log)
+        items = [(spk, getattr(shot, "delivery", "normal")) for shot, lines in zip(shots, plan) for _, spk, _ in lines]
+        clips = iter(_NARRATOR.synth_many(items))
+        out = []
+        for lines in plan:
+            parts, sents, t = [], [], 0.0
+            for cap, _, pause in lines:
+                c = next(clips)
+                sents.append((t, t + len(c) / audio.SR, cap))
+                parts += [c, np.zeros(int(audio.SR * pause), np.float32)]
+                t += len(c) / audio.SR + pause
+            out.append((np.concatenate(parts), sents))
+        return out
+    except Exception as e:  # noqa: BLE001
+        log(f"::warning::Realistic narrator failed ({e}); using the backup voice")
+        return None
+
+
 def record(shots: list[Shot], cfg: dict, work: Path, intro: float, outro: float, tag: str, log=print) -> tuple[Timeline, Path]:
     """Voice every sentence of narration and lay the shots out on a timeline."""
     voice_cfg = cfg["narrator_voice"]
@@ -253,14 +301,18 @@ def record(shots: list[Shot], cfg: dict, work: Path, intro: float, outro: float,
     def silence(sec: float):
         add(np.zeros(int(sr * sec), np.float32))
 
+    pre = _parler_clips(shots, cfg, tag, log) if cfg.get("narrator", {}).get("engine") == "parler" else None
     silence(intro)
     idx = 0
-    for shot in shots:
+    for shot_i, shot in enumerate(shots):
         s0 = n / sr
         style = cfg.get("delivery_styles", {}).get(getattr(shot, "delivery", "normal"), {})
         v = dict(voice_cfg, **{k: style[k] for k in ("rate", "pitch") if k in style})
         silence(PAD_IN + style.get("pause_before", 0.0))
-        clip, sents = audio.tts_passage(shot.narration, v, work, f"{tag}{idx:03d}", log)
+        if pre is not None:
+            clip, sents = pre[shot_i]
+        else:
+            clip, sents = audio.tts_passage(shot.narration, v, work, f"{tag}{idx:03d}", log)
         idx += 1
         t0 = n / sr
         add(clip)

@@ -159,5 +159,11 @@
     }
   },
   "make_short": false,
-  "videos_per_day": 2
+  "videos_per_day": 2,
+  "narrator": {
+    "_help": "engine 'parler' = realistic Indic Parler-TTS voice (needs HF_TOKEN); anything else = edge-tts narrator_voice. narrator_voice stays as the automatic backup.",
+    "engine": "parler",
+    "speaker": "Aman",
+    "batch": 6
+  }
 }
