@@ -25,6 +25,9 @@ telling this to a friend late at night. Follow the directions in brackets; never
 [calm, reflective, inviting] लेकिन वो नाव... कभी नहीं मिली। आपको क्या लगता है? Comment में ज़रूर बताइए।"""
 
 
+NOCFG = False
+
+
 def main() -> int:
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
@@ -39,6 +42,10 @@ def main() -> int:
     models = want + models
     print("TTS models:", models)
     model = models[0] if models else ""
+    global NOCFG
+    NOCFG = "nocfg" in req
+    if NOCFG:
+        VOICES[:] = ["deep", "warm"]
     if not model:
         print("No text-to-speech model available to this key"); return 1
     print("using", model)
@@ -47,12 +54,18 @@ def main() -> int:
             try:
                 t = time.time()
                 r = client.models.generate_content(
-                    model=model, contents=PROMPT,
-                    config=types.GenerateContentConfig(
+                    model=model, contents=(PROMPT if not NOCFG else
+                    f"Speak the following aloud as audio only (a {v}, natural adult Indian male voice). " + PROMPT),
+                    config=types.GenerateContentConfig(response_modalities=["AUDIO"]) if NOCFG else
+                    types.GenerateContentConfig(
                         response_modalities=["AUDIO"],
                         speech_config=types.SpeechConfig(voice_config=types.VoiceConfig(
                             prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=v)))))
-                pcm = r.candidates[0].content.parts[0].inline_data.data
+                part = next(p for p in r.candidates[0].content.parts if p.inline_data)
+                print(f"  {v}: mime {part.inline_data.mime_type}")
+                pcm = part.inline_data.data
+                if "wav" in (part.inline_data.mime_type or "") or "mp" in (part.inline_data.mime_type or ""):
+                    (out / f"{v}.raw").write_bytes(pcm)
                 with wave.open(str(out / f"{v}.wav"), "wb") as w:
                     w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
                 print(f"{v}: {len(pcm) / 48000:.1f}s audio in {time.time() - t:.0f}s")
