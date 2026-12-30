@@ -13,7 +13,7 @@ from pathlib import Path
 from google import genai
 from google.genai import types
 
-VOICES = ["Charon", "Orus", "Fenrir", "Algenib", "Iapetus", "Rasalgethi", "Alnilam", "Sadaltager"]
+VOICES = ["Charon", "Orus", "Fenrir", "Algenib", "Iapetus", "Alnilam"]
 
 PROMPT = """You are a top Indian mystery-documentary narrator (deep, warm, natural Hindi, Indian accent),
 telling this to a friend late at night. Follow the directions in brackets; never read them aloud.
@@ -28,10 +28,18 @@ telling this to a friend late at night. Follow the directions in brackets; never
 def main() -> int:
     out = Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    models = sorted({(m.name or "").removeprefix("models/") for m in client.models.list() if "tts" in (m.name or "")},
+    allm = list(client.models.list())
+    for m in allm:
+        print("  model:", (m.name or "").removeprefix("models/"), getattr(m, "supported_actions", None))
+    models = sorted({(m.name or "").removeprefix("models/") for m in allm
+                     if any(k in (m.name or "") for k in ("tts", "speech", "audio"))},
                     key=lambda n: ("preview" not in n, n), reverse=True)
+    if os.environ.get("TTS_MODEL"):
+        models = [os.environ["TTS_MODEL"]] + models
     print("TTS models:", models)
-    model = next((m for m in models if "pro" not in m), models[0] if models else "gemini-2.5-flash-preview-tts")
+    model = next((m for m in models if "tts" in m and "pro" not in m), models[0] if models else "")
+    if not model:
+        print("No text-to-speech model available to this key"); return 1
     print("using", model)
     for v in VOICES:
         for attempt in range(3):
@@ -50,6 +58,8 @@ def main() -> int:
                 break
             except Exception as e:  # noqa: BLE001
                 print(f"{v} attempt {attempt + 1}: {str(e)[:300]}")
+                if "INVALID_ARGUMENT" in str(e) or "NOT_FOUND" in str(e):
+                    return 1
                 time.sleep(25)
         time.sleep(21)  # free tier allows only a few requests a minute
     return 0
