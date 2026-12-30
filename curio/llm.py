@@ -15,7 +15,9 @@ T = TypeVar("T", bound=BaseModel)
 
 class Gemini:
     def __init__(self, models: list[str], log=print):
-        self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+        # a hard 10-minute limit per request: without it one stuck call can hang the whole run
+        self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"],
+                                   http_options=types.HttpOptions(timeout=600_000))
         self.log = log
         found = self._discover()
         # configured names first (if they exist), then the newest Flash models this key can use
@@ -79,5 +81,5 @@ class Gemini:
                     time.sleep(10 * (attempt + 1))
                 except Exception as e:  # noqa: BLE001  (e.g. JSON that fails validation)
                     last = e
-                    self.log(f"    {model}: bad output ({e}); retrying")
+                    self.log(f"    {model}: failed ({type(e).__name__}: {e}); retrying")
         raise RuntimeError(f"All Gemini models failed: {last}")
