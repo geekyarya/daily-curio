@@ -4,6 +4,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import time
 from pathlib import Path
 
@@ -40,6 +41,16 @@ def next_time_utc(hhmm: str, min_lead_minutes: int = 20) -> dt.datetime:
     return t
 
 
+_EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200d]+")
+
+
+def clean_title(t: str) -> str:
+    """No emoji or '#shorts' in titles (reads as clickbait/spam to reviewers); the Shorts hashtag stays in the description."""
+    t = _EMOJI.sub("", t)
+    t = re.sub(r"(?i)\s*#shorts?\b", "", t)
+    return re.sub(r"\s{2,}", " ", t).strip(" !|-")
+
+
 def upload(yt, video: Path, title: str, description: str, tags: list[str], cfg: dict, *,
            thumb: Path | None = None, srt: Path | None = None, publish_at: str | None = None,
            log=print) -> str:
@@ -57,7 +68,7 @@ def upload(yt, video: Path, title: str, description: str, tags: list[str], cfg: 
         status |= {"privacyStatus": "private", "publishAt": at.strftime("%Y-%m-%dT%H:%M:%SZ")}
     body = {
         "snippet": {
-            "title": title[:100], "description": description[:4900], "tags": tags[:30],
+            "title": clean_title(title)[:100], "description": description[:4900], "tags": tags[:10],
             "categoryId": cfg["youtube"]["category_id"],
             "defaultLanguage": cfg["language"], "defaultAudioLanguage": cfg["language"],
         },

@@ -220,7 +220,7 @@ def main() -> int:
         ids["video"] = upload.upload(yt, video_mp4, v.title, desc, tags, cfg, thumb=out / "thumbnail.jpg",
                                      srt=out / "video.srt", publish_at=slots, log=log)
         if not args.skip_short:
-            title = v.short.title if "#shorts" in v.short.title.lower() else f"{v.short.title} #shorts"
+            title = v.short.title
             ids["short"] = upload.upload(yt, short_mp4, title, short_desc, tags, cfg,
                                          publish_at=times.get("short"), log=log)
 
