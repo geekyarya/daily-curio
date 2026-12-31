@@ -5,7 +5,7 @@
   "language": "hi",
   "fps": 30,
   "burn_captions": true,
-  "ai_disclosure": false,
+  "ai_disclosure": true,
   "formats": [
     "deepdive"
   ],
@@ -118,16 +118,15 @@
   },
   "ui": {
     "thanks": "देखने के लिए शुक्रिया!",
-    "end_line": "रोज़ एक नए रहस्य के लिए Subscribe करें",
-    "footer": "{channel}: हर दिन एक नया रहस्य और अनसुने सच। रोज़ नए वीडियो के लिए Subscribe करें।",
+    "end_line": "नए रहस्य की पड़ताल के लिए Subscribe करें",
+    "footer": "{channel}: रहस्यों और अनसुलझे सवालों की पड़ताल, सबूतों के साथ। नए वीडियो के लिए Subscribe करें।",
     "full_video": "पूरा वीडियो देखें: \"{title}\" हमारे चैनल पर।"
   },
   "publish_times_utc": {
     "video": [
-      "07:30",
-      "14:30"
+      "13:30"
     ],
-    "_help": "Each day's 1st video goes live at the first time, the 2nd at the second (UTC). 07:30 UTC = 13:00 IST, 14:30 UTC = 20:00 IST."
+    "_help": "One video a day, goes live at this UTC time (13:30 UTC = 19:00 IST). Keep cadence modest: quality over volume for YPP."
   },
   "ai_label": true,
   "upload_height": 1440,
@@ -159,7 +158,7 @@
     }
   },
   "make_short": false,
-  "videos_per_day": 2,
+  "videos_per_day": 1,
   "narrator": {
     "_help": "engine 'parler' = realistic Indic Parler-TTS voice (needs HF_TOKEN); anything else = edge-tts narrator_voice. narrator_voice stays as the automatic backup.",
     "engine": "parler",

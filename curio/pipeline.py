@@ -80,6 +80,10 @@ def youtube_chapters(shots, tl) -> str:
     return "\n\nChapters:\n" + "\n".join(f"{ts(t)} {name}" for t, name in marks)
 
 
+def stock_credit(stock) -> str:
+    return "\n\nStock footage: Pexels / Pixabay (free licence). AI images: Cloudflare Workers AI (FLUX)." if getattr(stock, "count", 0) else ""
+
+
 def still_of(path: Path, out: Path) -> Path:
     """A still image for a shot (extracts a frame if it is a video clip)."""
     if path.suffix.lower() == ".jpg":
@@ -189,8 +193,13 @@ def main() -> int:
     tags = list(dict.fromkeys(v.tags + cfg["youtube"]["default_tags"]))
     footer = "\n\n" + ui.get("footer", "{channel}: a new video every day.").format(channel=cfg["channel_name"])
     if cfg.get("ai_disclosure"):
-        footer += "\nScript, narration and illustrations were made with the help of AI tools and fact-checked."
-    desc = v.description + chapters + footer + music_credit
+        footer += ("\n\nAI disclosure: the script was drafted with AI tools and then fact-checked; the narration voice is "
+                   "AI-generated; some images are AI-generated reconstructions (not real photographs) and the rest is "
+                   "licensed stock footage. Legends and theories are labelled as such in the video.")
+    sources = ""
+    if v.sources:
+        sources = "\n\nSources and further reading:\n" + "\n".join(f"- {x.strip()}" for x in v.sources[:6])
+    desc = v.description + chapters + sources + footer + music_credit + stock_credit(stock)
     full = ui.get("full_video", 'Full video: "{title}" on our channel.').format(title=v.title)
     short_desc = f"{v.short.description}\n\n{full}{footer}{music_credit}\n#shorts"
     (out / "description.txt").write_text(desc)

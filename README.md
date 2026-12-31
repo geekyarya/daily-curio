@@ -4,7 +4,7 @@ Twice a day a GitHub Actions workflow writes, fact-checks, finds footage for, na
 AI voice whose mood, pitch and pace change line by line), edits and uploads one **long-form deep dive** (about 12 minutes, one topic) in the style of top Indian
 science-and-mystery channels: Indian legends and sites investigated through science (Dwarka, Ram Setu, Kumari Kandam,
 sealed temple vaults...) and world mega-mysteries (the deepest hole on Earth, lost cities, strange signals...).
-English titles in the proven "Scientists Found... / Why ... Stopped..." style, a cold-open hook, 6-8 chapters
+English titles with varied, honest patterns (never promising more than the video proves), a cold-open hook, 6-8 chapters
 (shown as YouTube chapters), and thumbnails with a glowing scene and a white + neon-green headline.
 Shorts and Instagram/Facebook Reels are switched off (`make_short`, `instagram.enabled`, `facebook.enabled`).
 
@@ -60,9 +60,9 @@ A **second Gemini pass works as a fact-checker** and rejects the script if any c
 ## YouTube notes
 
 - **Upload audit.** API projects created after July 2020 upload as **private** until they pass Google's free [YouTube API audit](https://support.google.com/youtube/contact/yt_api_form). Apply early, and publish by hand in YouTube Studio until then.
-- **AI label:** `"ai_disclosure": false` in `config.json` leaves AI wording out of descriptions and leaves the "altered or synthetic content" box unticked. YouTube requires that box when content **looks realistic**, such as realistic scenes of real places or events. The painted style is meant to read as illustration. If you switch to a photo-realistic style, set `ai_disclosure` to `true`.
+- **AI label:** `"ai_disclosure": true` adds an AI disclosure and source list to every description, and `"ai_label": true` ticks YouTube's "altered or synthetic content" box (required because images are photorealistic).
 - **Made for Kids** is off (`"made_for_kids": false`), because the channel targets teens and adults.
-- **Monetization:** YouTube can refuse to monetize repetitive, mass-produced videos. Review videos, vary topics, and add your own voice or edits where you can.
+- **Monetization:** see [docs/MONETIZATION.md](docs/MONETIZATION.md) for the YPP checklist, what the pipeline enforces (original angle, named sources, honest titles, no repeated templates) and the manual Studio steps. Cadence is one video a day (`videos_per_day`).
 
 ## Customising (`config.json`)
 
