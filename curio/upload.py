@@ -32,13 +32,13 @@ def client():
 
 
 def next_time_utc(hhmm: str, min_lead_minutes: int = 20) -> dt.datetime:
-    """The next occurrence of HH:MM UTC that is at least `min_lead_minutes` away."""
+    """Today's HH:MM UTC; if that has already passed (the run finished late), go live in `min_lead_minutes`
+    instead of waiting until tomorrow, so late videos don't pile up on the next day's slots."""
     h, m = (int(x) for x in hhmm.split(":"))
     now = dt.datetime.now(dt.timezone.utc)
     t = now.replace(hour=h, minute=m, second=0, microsecond=0)
-    while t < now + dt.timedelta(minutes=min_lead_minutes):
-        t += dt.timedelta(days=1)
-    return t
+    soonest = (now + dt.timedelta(minutes=min_lead_minutes)).replace(second=0, microsecond=0)
+    return max(t, soonest)
 
 
 _EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200d]+")

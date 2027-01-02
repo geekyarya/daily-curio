@@ -5,8 +5,11 @@ on:
     # Several start times a day: each run makes one video if fewer than `videos_per_day` went out today
     # (GitHub often starts scheduled runs hours late, so the extra times also act as backups).
     - cron: "23 0 * * *"
+    - cron: "23 3 * * *"
     - cron: "23 6 * * *"
+    - cron: "23 9 * * *"
     - cron: "23 12 * * *"
+    - cron: "23 15 * * *"
     - cron: "23 18 * * *"
   push:                     # changing this file starts a run (preview unless it contains "publish=yes")
     branches: [main]
